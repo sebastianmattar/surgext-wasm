@@ -206,7 +206,7 @@
 
     <script type="module">
       // ── Constants ─────────────────────────────────────────────────────────────────
-      const WORKLET_URL = "surge-worklet.js?v=20260407u";
+      const WORKLET_URL = "surge-worklet.js?v=20260407x";
       const PROCESSOR_NAME = "surge-processor";
 
       // Two octaves: C3 (MIDI 48) through B4 (MIDI 71)
@@ -553,9 +553,18 @@
               }
             };
 
+            setStatus("Fetching WASM binary…");
+            setMeter("Meter: fetching .wasm...");
             const wasmUrl = new URL("./surge-wasm.wasm", window.location.href)
               .href;
-            worklet.port.postMessage({ type: "init", wasmUrl });
+            const wasmResp = await fetch(wasmUrl);
+            if (!wasmResp.ok)
+              throw new Error(`WASM fetch failed: ${wasmResp.status}`);
+            const wasmBinary = await wasmResp.arrayBuffer();
+            setMeter("Meter: .wasm fetched, sending to worklet...");
+            worklet.port.postMessage({ type: "init", wasmBinary }, [
+              wasmBinary,
+            ]);
             setStatus("Initialising Surge…");
             setMeter("Meter: init sent, waiting for worklet...");
 

@@ -29,7 +29,7 @@
  * called 4 times per callback (128 / 32 = 4). Output is stereo.
  */
 
-import SurgeModule from "./surge-wasm.js?v=20260407u";
+import SurgeModule from "./surge-wasm.js?v=20260407x";
 
 function ensurePerformanceNow() {
   if (
@@ -51,6 +51,26 @@ function ensureWorkerRuntimeShape() {
   // then mis-detects the environment as "shell".
   if (typeof globalThis.WorkerGlobalScope === "undefined") {
     globalThis.WorkerGlobalScope = function WorkerGlobalScope() {};
+  }
+
+  // AudioWorklet scope lacks the URL constructor that Emscripten's generated
+  // loader uses in findWasmBinary() even when wasmBinary is supplied.
+  if (typeof globalThis.URL === "undefined") {
+    globalThis.URL = class URL {
+      constructor(url, base) {
+        if (base) {
+          // Minimal relative-URL resolution (not full spec, but sufficient
+          // for Emscripten's "new URL('file.wasm', import.meta.url)" pattern).
+          const b = String(base).replace(/[^/]*$/, "");
+          this.href = b + String(url);
+        } else {
+          this.href = String(url);
+        }
+      }
+      toString() {
+        return this.href;
+      }
+    };
   }
 
   // Provide a weak fallback if crypto is absent so random_get doesn't crash.
@@ -122,7 +142,12 @@ class SurgeProcessor extends AudioWorkletProcessor {
     switch (msg.type) {
       case "init": {
         this.port.postMessage({ type: "init_received" });
-        const wasmUrl = msg.wasmUrl || "surge-wasm.wasm";
+
+        // The main thread fetches the .wasm binary (where fetch/XHR are
+        // available) and transfers the ArrayBuffer here.  Passing it as
+        // `wasmBinary` to Emscripten avoids any network request inside the
+        // AudioWorklet scope (which lacks XMLHttpRequest and may lack fetch).
+        const wasmBinary = msg.wasmBinary;
 
         // Some embedded worklet environments do not expose performance.now().
         // Emscripten uses it very early during module startup.
@@ -131,14 +156,8 @@ class SurgeProcessor extends AudioWorkletProcessor {
 
         // 'sampleRate' is the AudioWorklet global — no AudioContext needed here.
         SurgeModule({
-          // In some AudioWorklet environments, URL/import.meta helpers are missing.
-          // Accept an absolute URL from the main thread and use it directly.
-          locateFile: (path) => {
-            if (path.endsWith(".wasm")) {
-              return wasmUrl;
-            }
-            return path;
-          },
+          // Supply the pre-fetched WASM binary directly.
+          wasmBinary,
 
           printErr: (text) => {
             this.port.postMessage({

@@ -4,7 +4,8 @@
 # This target is only included when building with emcmake (see build-wasm.sh).
 #
 # Output:
-#   www/surge-wasm.js   — ES6 module with embedded WASM payload (single-file)
+#   www/surge-wasm.js   — ES6 module loader
+#   www/surge-wasm.wasm — compiled WASM binary (fetched at runtime)
 #
 # Optional: add patch/wavetable data to the virtual filesystem:
 #   target_link_options(${PROJECT_NAME} PRIVATE
@@ -39,9 +40,11 @@ target_link_options(${PROJECT_NAME} PRIVATE
   "-sEXPORT_NAME=SurgeModule"
   "-sEXPORT_ES6=1"
 
-  # Embed .wasm payload inside the JS module so AudioWorklet does not need fetch().
-  # This is required for environments where fetch() is unavailable in worklet scope.
-  "-sSINGLE_FILE=1"
+  # Load .wasm binary as a separate file via fetch() / locateFile().
+  # The worklet passes an absolute wasmUrl from the main thread so this works
+  # in both main-thread and AudioWorklet contexts.
+  # Avoids the 10 MB base64 embed that SINGLE_FILE=1 produces.
+  # "-sSINGLE_FILE=1"
 
   # No pthreads — simplifies deployment (no SharedArrayBuffer COOP/COEP headers).
   # Re-enable with -sUSE_PTHREADS=1 and add the required HTTP headers for threading.
