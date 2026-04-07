@@ -162,6 +162,52 @@
         background: #80500a !important;
       }
 
+      /* ── Preset selector ────────────────────────────────────────── */
+      #preset-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        max-width: 480px;
+      }
+      #preset-bar button {
+        background: #2a2a32;
+        color: #e0e0e6;
+        border: 1px solid #3a3a46;
+        border-radius: 6px;
+        padding: 6px 12px;
+        font-size: 0.82rem;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      #preset-bar button:hover {
+        background: #3a3a44;
+      }
+      #preset-bar select {
+        flex: 1;
+        min-width: 0;
+        background: #2a2a32;
+        color: #e0e0e6;
+        border: 1px solid #3a3a46;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 0.82rem;
+        cursor: pointer;
+      }
+      #preset-bar select optgroup {
+        font-weight: 600;
+        color: #f5a623;
+      }
+      #preset-bar select option {
+        font-weight: normal;
+        color: #e0e0e6;
+      }
+      #preset-name {
+        font-size: 0.78rem;
+        opacity: 0.6;
+        text-align: center;
+      }
+
       /* ── Footer ──────────────────────────────────────────────── */
       footer {
         font-size: 0.72rem;
@@ -185,6 +231,13 @@
 
     <button id="btn-start">Start Audio</button>
 
+    <div id="preset-bar" hidden>
+      <button id="btn-prev" title="Previous patch">&laquo;</button>
+      <select id="patch-select"><option>Loading…</option></select>
+      <button id="btn-next" title="Next patch">&raquo;</button>
+    </div>
+    <div id="preset-name"></div>
+
     <div class="control-row" id="controls" hidden>
       <label for="volume">Volume</label>
       <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" />
@@ -206,7 +259,7 @@
 
     <script type="module">
       // ── Constants ─────────────────────────────────────────────────────────────────
-      const WORKLET_URL = "surge-worklet.js?v=20260407x";
+      const WORKLET_URL = "surge-worklet.js?v=20260407z";
       const PROCESSOR_NAME = "surge-processor";
 
       // Two octaves: C3 (MIDI 48) through B4 (MIDI 71)
@@ -256,6 +309,8 @@
       let lastPeak = 0;
       let meterMessages = 0;
       let workletMessages = 0;
+      let patchList = [];    // [{name, cat}]
+      let categoryList = []; // [{name, id}]
 
       function setMeter(text) {
         const el = document.getElementById("meter");
@@ -497,14 +552,18 @@
                   "Ready — play notes below or use Z/X/C/D/V/G/B keyboard",
                   "ready",
                 );
-                if (data.processMethod) {
-                  setMeter(`Meter: synth ready (method=${data.processMethod})`);
-                } else {
-                  setMeter("Meter: synth ready, awaiting audio blocks...");
-                }
+                setMeter("Meter: synth ready, awaiting audio blocks...");
                 document.getElementById("keyboard").hidden = false;
                 document.getElementById("controls").hidden = false;
                 btn.hidden = true;
+                // Populate preset selector
+                try {
+                  patchList = JSON.parse(data.patches || "[]");
+                  categoryList = JSON.parse(data.categories || "[]");
+                  buildPatchSelector(patchList, categoryList);
+                } catch (e) {
+                  console.warn("Failed to parse patch list", e);
+                }
               } else if (data.type === "alive") {
                 setMeter("Meter: processor alive, waiting for init...");
               } else if (data.type === "init_received") {
@@ -542,6 +601,15 @@
                 } else {
                   console.log("[worklet]", data.text);
                 }
+              } else if (data.type === "patch_loaded") {
+                const sel = document.getElementById("patch-select");
+                if (sel && typeof data.index === "number") {
+                  sel.value = String(data.index);
+                }
+                const nameEl = document.getElementById("preset-name");
+                if (nameEl && data.name) {
+                  nameEl.textContent = data.name;
+                }
               } else if (data.type === "error") {
                 const full = formatErrorPayload(
                   data.error || data.message || data,
@@ -553,18 +621,27 @@
               }
             };
 
-            setStatus("Fetching WASM binary…");
-            setMeter("Meter: fetching .wasm...");
-            const wasmUrl = new URL("./surge-wasm.wasm", window.location.href)
-              .href;
-            const wasmResp = await fetch(wasmUrl);
+            setStatus("Fetching WASM binary & factory data…");
+            setMeter("Meter: fetching .wasm + .data...");
+            const base = window.location.href;
+            const [wasmResp, dataResp] = await Promise.all([
+              fetch(new URL("./surge-wasm.wasm", base).href),
+              fetch(new URL("./surge-wasm.data", base).href).catch(() => null),
+            ]);
             if (!wasmResp.ok)
               throw new Error(`WASM fetch failed: ${wasmResp.status}`);
             const wasmBinary = await wasmResp.arrayBuffer();
-            setMeter("Meter: .wasm fetched, sending to worklet...");
-            worklet.port.postMessage({ type: "init", wasmBinary }, [
-              wasmBinary,
-            ]);
+            const preloadData =
+              dataResp && dataResp.ok
+                ? await dataResp.arrayBuffer()
+                : null;
+            setMeter("Meter: fetched, sending to worklet...");
+            const transferables = [wasmBinary];
+            if (preloadData) transferables.push(preloadData);
+            worklet.port.postMessage(
+              { type: "init", wasmBinary, preloadData },
+              transferables,
+            );
             setStatus("Initialising Surge…");
             setMeter("Meter: init sent, waiting for worklet...");
 
@@ -580,6 +657,63 @@
             btn.disabled = false;
           }
         });
+
+      // ── Preset selector ────────────────────────────────────────────────────────
+      function buildPatchSelector(patches, categories) {
+        const sel = document.getElementById("patch-select");
+        sel.innerHTML = "";
+
+        if (patches.length === 0) {
+          sel.innerHTML = '<option disabled>No patches found</option>';
+          return;
+        }
+
+        // Group patches by category
+        const catMap = new Map();
+        categories.forEach((c) => catMap.set(c.id, c.name));
+
+        const groups = new Map();
+        patches.forEach((p, idx) => {
+          const catName = catMap.get(p.cat) || "Uncategorized";
+          if (!groups.has(catName)) groups.set(catName, []);
+          groups.get(catName).push({ idx, name: p.name });
+        });
+
+        // Sort groups by category name, patches by name within each
+        const sortedGroups = [...groups.entries()].sort((a, b) =>
+          a[0].localeCompare(b[0]),
+        );
+        for (const [catName, items] of sortedGroups) {
+          const og = document.createElement("optgroup");
+          og.label = catName;
+          items.sort((a, b) => a.name.localeCompare(b.name));
+          for (const item of items) {
+            const opt = document.createElement("option");
+            opt.value = String(item.idx);
+            opt.textContent = item.name;
+            og.appendChild(opt);
+          }
+          sel.appendChild(og);
+        }
+
+        document.getElementById("preset-bar").hidden = false;
+      }
+
+      document.getElementById("patch-select").addEventListener("change", (e) => {
+        if (!surgeReady || !worklet) return;
+        const idx = Number(e.target.value);
+        worklet.port.postMessage({ type: "load_patch", index: idx });
+      });
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        if (!surgeReady || !worklet) return;
+        worklet.port.postMessage({ type: "jog_patch", increment: false });
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        if (!surgeReady || !worklet) return;
+        worklet.port.postMessage({ type: "jog_patch", increment: true });
+      });
 
       // ── Setup ─────────────────────────────────────────────────────────────────────
       buildKeyboard();

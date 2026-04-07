@@ -47,57 +47,6 @@ async function SurgeModule(moduleArg = {}) {
   function _arrayWithoutHoles(r) {
     if (Array.isArray(r)) return _arrayLikeToArray(r);
   }
-  function _createForOfIteratorHelper(r, e) {
-    var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
-    if (!t) {
-      if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) {
-        t && (r = t);
-        var _n = 0, F = function F2() {
-        };
-        return { s: F, n: function n() {
-          return _n >= r.length ? { done: true } : { done: false, value: r[_n++] };
-        }, e: function e2(r2) {
-          throw r2;
-        }, f: F };
-      }
-      throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
-    }
-    var o, a = true, u = false;
-    return { s: function s() {
-      t = t.call(r);
-    }, n: function n() {
-      var r2 = t.next();
-      return a = r2.done, r2;
-    }, e: function e2(r2) {
-      u = true, o = r2;
-    }, f: function f() {
-      try {
-        a || null == t["return"] || t["return"]();
-      } finally {
-        if (u) throw o;
-      }
-    } };
-  }
-  function _unsupportedIterableToArray(r, a) {
-    if (r) {
-      if ("string" == typeof r) return _arrayLikeToArray(r, a);
-      var t = {}.toString.call(r).slice(8, -1);
-      return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0;
-    }
-  }
-  function _arrayLikeToArray(r, a) {
-    (null == a || a > r.length) && (a = r.length);
-    for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];
-    return n;
-  }
-  function _typeof(o) {
-    "@babel/helpers - typeof";
-    return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
-      return typeof o2;
-    } : function(o2) {
-      return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
-    }, _typeof(o);
-  }
   function _defineProperty(e, r, t) {
     return (r = _toPropertyKey(r)) in e ? Object.defineProperty(e, r, { value: t, enumerable: true, configurable: true, writable: true }) : e[r] = t, e;
   }
@@ -192,6 +141,49 @@ async function SurgeModule(moduleArg = {}) {
       return t2.__proto__ || Object.getPrototypeOf(t2);
     }, _getPrototypeOf(t);
   }
+  function _createForOfIteratorHelper(r, e) {
+    var t = "undefined" != typeof Symbol && r[Symbol.iterator] || r["@@iterator"];
+    if (!t) {
+      if (Array.isArray(r) || (t = _unsupportedIterableToArray(r)) || e && r && "number" == typeof r.length) {
+        t && (r = t);
+        var _n = 0, F = function F2() {
+        };
+        return { s: F, n: function n() {
+          return _n >= r.length ? { done: true } : { done: false, value: r[_n++] };
+        }, e: function e2(r2) {
+          throw r2;
+        }, f: F };
+      }
+      throw new TypeError("Invalid attempt to iterate non-iterable instance.\nIn order to be iterable, non-array objects must have a [Symbol.iterator]() method.");
+    }
+    var o, a = true, u = false;
+    return { s: function s() {
+      t = t.call(r);
+    }, n: function n() {
+      var r2 = t.next();
+      return a = r2.done, r2;
+    }, e: function e2(r2) {
+      u = true, o = r2;
+    }, f: function f() {
+      try {
+        a || null == t["return"] || t["return"]();
+      } finally {
+        if (u) throw o;
+      }
+    } };
+  }
+  function _unsupportedIterableToArray(r, a) {
+    if (r) {
+      if ("string" == typeof r) return _arrayLikeToArray(r, a);
+      var t = {}.toString.call(r).slice(8, -1);
+      return "Object" === t && r.constructor && (t = r.constructor.name), "Map" === t || "Set" === t ? Array.from(r) : "Arguments" === t || /^(?:Ui|I)nt(?:8|16|32)(?:Clamped)?Array$/.test(t) ? _arrayLikeToArray(r, a) : void 0;
+    }
+  }
+  function _arrayLikeToArray(r, a) {
+    (null == a || a > r.length) && (a = r.length);
+    for (var e = 0, n = Array(a); e < a; e++) n[e] = r[e];
+    return n;
+  }
   function _regenerator() {
     var e, t, r = "function" == typeof Symbol ? Symbol : {}, n = r.iterator || "@@iterator", o = r.toStringTag || "@@toStringTag";
     function i(r2, n2, o2, i2) {
@@ -269,6 +261,14 @@ async function SurgeModule(moduleArg = {}) {
       r2 ? i ? i(e2, r2, { value: n2, enumerable: !t2, configurable: !t2, writable: !t2 }) : e2[r2] = n2 : (o("next", 0), o("throw", 1), o("return", 2));
     }, _regeneratorDefine2(e, r, n, t);
   }
+  function _typeof(o) {
+    "@babel/helpers - typeof";
+    return _typeof = "function" == typeof Symbol && "symbol" == typeof Symbol.iterator ? function(o2) {
+      return typeof o2;
+    } : function(o2) {
+      return o2 && "function" == typeof Symbol && o2.constructor === Symbol && o2 !== Symbol.prototype ? "symbol" : typeof o2;
+    }, _typeof(o);
+  }
   function asyncGeneratorStep(n, t, e, r, o, a, c) {
     try {
       var i = n[a](c), u = i.value;
@@ -332,6 +332,245 @@ async function SurgeModule(moduleArg = {}) {
   var ENVIRONMENT_IS_WORKER = !!globalThis.WorkerGlobalScope;
   var ENVIRONMENT_IS_NODE = ((_globalThis$process = globalThis.process) === null || _globalThis$process === void 0 || (_globalThis$process = _globalThis$process.versions) === null || _globalThis$process === void 0 ? void 0 : _globalThis$process.node) && ((_globalThis$process2 = globalThis.process) === null || _globalThis$process2 === void 0 ? void 0 : _globalThis$process2.type) != "renderer";
   var ENVIRONMENT_IS_SHELL = !ENVIRONMENT_IS_WEB && !ENVIRONMENT_IS_NODE && !ENVIRONMENT_IS_WORKER;
+  if (!Module["expectedDataFileDownloads"]) Module["expectedDataFileDownloads"] = 0;
+  Module["expectedDataFileDownloads"]++;
+  (function() {
+    var isPthread = typeof ENVIRONMENT_IS_PTHREAD != "undefined" && ENVIRONMENT_IS_PTHREAD;
+    var isWasmWorker = typeof ENVIRONMENT_IS_WASM_WORKER != "undefined" && ENVIRONMENT_IS_WASM_WORKER;
+    if (isPthread || isWasmWorker) return;
+    function loadPackage(_x) {
+      return _loadPackage.apply(this, arguments);
+    }
+    function _loadPackage() {
+      _loadPackage = _asyncToGenerator(_regenerator().m(function _callee4(metadata) {
+        var PACKAGE_PATH, PACKAGE_NAME, REMOTE_PACKAGE_BASE, REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE, fetchRemotePackage, _fetchRemotePackage, fetchPromise, fetched, runWithFS, _runWithFS;
+        return _regenerator().w(function(_context4) {
+          while (1) switch (_context4.n) {
+            case 0:
+              _runWithFS = function _runWithFS3() {
+                _runWithFS = _asyncToGenerator(_regenerator().m(function _callee3(Module2) {
+                  var assert2, _iterator, _step, file, name, processPackageData, _processPackageData;
+                  return _regenerator().w(function(_context3) {
+                    while (1) switch (_context3.n) {
+                      case 0:
+                        _processPackageData = function _processPackageData3() {
+                          _processPackageData = _asyncToGenerator(_regenerator().m(function _callee2(arrayBuffer) {
+                            var byteArray, _iterator2, _step2, file2, name2, data;
+                            return _regenerator().w(function(_context2) {
+                              while (1) switch (_context2.n) {
+                                case 0:
+                                  assert2(arrayBuffer, "Loading data file failed.");
+                                  assert2(arrayBuffer.constructor.name === ArrayBuffer.name, "bad input to processPackageData " + arrayBuffer.constructor.name);
+                                  byteArray = new Uint8Array(arrayBuffer);
+                                  _iterator2 = _createForOfIteratorHelper(metadata["files"]);
+                                  try {
+                                    for (_iterator2.s(); !(_step2 = _iterator2.n()).done; ) {
+                                      file2 = _step2.value;
+                                      name2 = file2["filename"];
+                                      data = byteArray.subarray(file2["start"], file2["end"]);
+                                      Module2["FS_createDataFile"](name2, null, data, true, true, true);
+                                      Module2["removeRunDependency"]("fp ".concat(name2));
+                                    }
+                                  } catch (err2) {
+                                    _iterator2.e(err2);
+                                  } finally {
+                                    _iterator2.f();
+                                  }
+                                  Module2["removeRunDependency"]("datafile_/Users/sebastianmattar/projects/surge/surge/www/surge-wasm.data");
+                                case 1:
+                                  return _context2.a(2);
+                              }
+                            }, _callee2);
+                          }));
+                          return _processPackageData.apply(this, arguments);
+                        };
+                        processPackageData = function _processPackageData2(_x5) {
+                          return _processPackageData.apply(this, arguments);
+                        };
+                        assert2 = function _assert(check, msg) {
+                          if (!check) throw new Error(msg);
+                        };
+                        Module2["FS_createPath"]("/", "surge-data", true, true);
+                        Module2["FS_createPath"]("/surge-data", "patches_factory", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Basses", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Brass", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Chords", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "FX", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Keys", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Leads", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "MPE", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Pads", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Percussion", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Plucks", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Polysynths", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Sequences", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Splits", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Templates", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Tutorials", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory/Tutorials", "Formula Modulator", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Vocoder", true, true);
+                        Module2["FS_createPath"]("/surge-data/patches_factory", "Winds", true, true);
+                        Module2["FS_createPath"]("/surge-data", "wavetables", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Basic", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Generated", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Oneshot", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Rhythmic", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Sampled", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Scripted", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables/Scripted", "Additive", true, true);
+                        Module2["FS_createPath"]("/surge-data/wavetables", "Waldorf", true, true);
+                        _iterator = _createForOfIteratorHelper(metadata["files"]);
+                        try {
+                          for (_iterator.s(); !(_step = _iterator.n()).done; ) {
+                            file = _step.value;
+                            name = file["filename"];
+                            Module2["addRunDependency"]("fp ".concat(name));
+                          }
+                        } catch (err2) {
+                          _iterator.e(err2);
+                        } finally {
+                          _iterator.f();
+                        }
+                        Module2["addRunDependency"]("datafile_/Users/sebastianmattar/projects/surge/surge/www/surge-wasm.data");
+                        if (!Module2["preloadResults"]) Module2["preloadResults"] = {};
+                        Module2["preloadResults"][PACKAGE_NAME] = { fromCache: false };
+                        if (fetched) {
+                          _context3.n = 2;
+                          break;
+                        }
+                        _context3.n = 1;
+                        return fetchPromise;
+                      case 1:
+                        fetched = _context3.v;
+                      case 2:
+                        processPackageData(fetched);
+                      case 3:
+                        return _context3.a(2);
+                    }
+                  }, _callee3);
+                }));
+                return _runWithFS.apply(this, arguments);
+              };
+              runWithFS = function _runWithFS2(_x4) {
+                return _runWithFS.apply(this, arguments);
+              };
+              _fetchRemotePackage = function _fetchRemotePackage3() {
+                _fetchRemotePackage = _asyncToGenerator(_regenerator().m(function _callee(packageName, packageSize) {
+                  var response, chunks, headers, total, loaded, reader, _yield$reader$read, done, value, totalLoaded, totalSize, _i, _Object$values, download, packageData, offset, _i2, _chunks, chunk, _t;
+                  return _regenerator().w(function(_context) {
+                    while (1) switch (_context.p = _context.n) {
+                      case 0:
+                        if (!Module["dataFileDownloads"]) Module["dataFileDownloads"] = {};
+                        _context.p = 1;
+                        _context.n = 2;
+                        return fetch(packageName);
+                      case 2:
+                        response = _context.v;
+                        _context.n = 4;
+                        break;
+                      case 3:
+                        _context.p = 3;
+                        _t = _context.v;
+                        throw new Error("Network Error: ".concat(packageName), { e: _t });
+                      case 4:
+                        if (response.ok) {
+                          _context.n = 5;
+                          break;
+                        }
+                        throw new Error("".concat(response.status, ": ").concat(response.url));
+                      case 5:
+                        chunks = [];
+                        headers = response.headers;
+                        total = Number(headers.get("Content-Length") || packageSize);
+                        loaded = 0;
+                        Module["setStatus"] && Module["setStatus"]("Downloading data...");
+                        reader = response.body.getReader();
+                      case 6:
+                        if (false) {
+                          _context.n = 9;
+                          break;
+                        }
+                        _context.n = 7;
+                        return reader.read();
+                      case 7:
+                        _yield$reader$read = _context.v;
+                        done = _yield$reader$read.done;
+                        value = _yield$reader$read.value;
+                        if (!done) {
+                          _context.n = 8;
+                          break;
+                        }
+                        return _context.a(3, 9);
+                      case 8:
+                        chunks.push(value);
+                        loaded += value.length;
+                        Module["dataFileDownloads"][packageName] = { loaded, total };
+                        totalLoaded = 0;
+                        totalSize = 0;
+                        for (_i = 0, _Object$values = Object.values(Module["dataFileDownloads"]); _i < _Object$values.length; _i++) {
+                          download = _Object$values[_i];
+                          totalLoaded += download.loaded;
+                          totalSize += download.total;
+                        }
+                        Module["setStatus"] && Module["setStatus"]("Downloading data... (".concat(totalLoaded, "/").concat(totalSize, ")"));
+                        _context.n = 6;
+                        break;
+                      case 9:
+                        packageData = new Uint8Array(chunks.map(function(c) {
+                          return c.length;
+                        }).reduce(function(a, b) {
+                          return a + b;
+                        }, 0));
+                        offset = 0;
+                        for (_i2 = 0, _chunks = chunks; _i2 < _chunks.length; _i2++) {
+                          chunk = _chunks[_i2];
+                          packageData.set(chunk, offset);
+                          offset += chunk.length;
+                        }
+                        return _context.a(2, packageData.buffer);
+                    }
+                  }, _callee, null, [[1, 3]]);
+                }));
+                return _fetchRemotePackage.apply(this, arguments);
+              };
+              fetchRemotePackage = function _fetchRemotePackage2(_x2, _x3) {
+                return _fetchRemotePackage.apply(this, arguments);
+              };
+              PACKAGE_PATH = "";
+              if ((typeof window === "undefined" ? "undefined" : _typeof(window)) === "object") {
+                PACKAGE_PATH = window["encodeURIComponent"](window.location.pathname.substring(0, window.location.pathname.lastIndexOf("/")) + "/");
+              } else if (typeof process === "undefined" && typeof location !== "undefined") {
+                PACKAGE_PATH = encodeURIComponent(location.pathname.substring(0, location.pathname.lastIndexOf("/")) + "/");
+              }
+              PACKAGE_NAME = "/Users/sebastianmattar/projects/surge/surge/www/surge-wasm.data";
+              REMOTE_PACKAGE_BASE = "surge-wasm.data";
+              REMOTE_PACKAGE_NAME = Module["locateFile"] ? Module["locateFile"](REMOTE_PACKAGE_BASE, "") : REMOTE_PACKAGE_BASE;
+              REMOTE_PACKAGE_SIZE = metadata["remote_package_size"];
+              fetched = Module["getPreloadedPackage"] && Module["getPreloadedPackage"](REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE);
+              if (!fetched) {
+                fetchPromise = fetchRemotePackage(REMOTE_PACKAGE_NAME, REMOTE_PACKAGE_SIZE);
+              }
+              if (Module["calledRun"]) {
+                runWithFS(Module);
+              } else {
+                if (!Module["preRun"]) Module["preRun"] = [];
+                Module["preRun"].push(runWithFS);
+              }
+            case 1:
+              return _context4.a(2);
+          }
+        }, _callee4);
+      }));
+      return _loadPackage.apply(this, arguments);
+    }
+    loadPackage({ files: [{ filename: "/surge-data/patches_factory/Basses/Attacky.fxp", start: 0, end: 23212 }, { filename: "/surge-data/patches_factory/Basses/Bass 1.fxp", start: 23212, end: 50582 }, { filename: "/surge-data/patches_factory/Basses/Bass 2.fxp", start: 50582, end: 82140 }, { filename: "/surge-data/patches_factory/Basses/Bass 3.fxp", start: 82140, end: 114124 }, { filename: "/surge-data/patches_factory/Basses/Bass 4.fxp", start: 114124, end: 137948 }, { filename: "/surge-data/patches_factory/Basses/Bass 5.fxp", start: 137948, end: 185326 }, { filename: "/surge-data/patches_factory/Basses/Behemoth.fxp", start: 185326, end: 216041 }, { filename: "/surge-data/patches_factory/Basses/Crush Bass.fxp", start: 216041, end: 239356 }, { filename: "/surge-data/patches_factory/Basses/Deep End.fxp", start: 239356, end: 270317 }, { filename: "/surge-data/patches_factory/Basses/Digibass.fxp", start: 270317, end: 306330 }, { filename: "/surge-data/patches_factory/Basses/Dist Bass 1.fxp", start: 306330, end: 337066 }, { filename: "/surge-data/patches_factory/Basses/Dist Bass 2.fxp", start: 337066, end: 369118 }, { filename: "/surge-data/patches_factory/Basses/Distorted Bass.fxp", start: 369118, end: 399702 }, { filename: "/surge-data/patches_factory/Basses/Distorted FM.fxp", start: 399702, end: 431104 }, { filename: "/surge-data/patches_factory/Basses/Distorted MW.fxp", start: 431104, end: 467610 }, { filename: "/surge-data/patches_factory/Basses/Doomsday.fxp", start: 467610, end: 534362 }, { filename: "/surge-data/patches_factory/Basses/E-Bass.fxp", start: 534362, end: 568436 }, { filename: "/surge-data/patches_factory/Basses/Eighties Drone.fxp", start: 568436, end: 599138 }, { filename: "/surge-data/patches_factory/Basses/Evilous.fxp", start: 599138, end: 630323 }, { filename: "/surge-data/patches_factory/Basses/FM Bass 1.fxp", start: 630323, end: 665656 }, { filename: "/surge-data/patches_factory/Basses/FM Bass 2.fxp", start: 665656, end: 695962 }, { filename: "/surge-data/patches_factory/Basses/FM Bass 3.fxp", start: 695962, end: 727403 }, { filename: "/surge-data/patches_factory/Basses/FM Bass 4.fxp", start: 727403, end: 750875 }, { filename: "/surge-data/patches_factory/Basses/FM Bass 5.fxp", start: 750875, end: 781833 }, { filename: "/surge-data/patches_factory/Basses/FM Bass 6.fxp", start: 781833, end: 805128 }, { filename: "/surge-data/patches_factory/Basses/FM Combo.fxp", start: 805128, end: 836797 }, { filename: "/surge-data/patches_factory/Basses/FM Slap.fxp", start: 836797, end: 860144 }, { filename: "/surge-data/patches_factory/Basses/Fingered.fxp", start: 860144, end: 896343 }, { filename: "/surge-data/patches_factory/Basses/Helmeto.fxp", start: 896343, end: 919436 }, { filename: "/surge-data/patches_factory/Basses/Lord Sawtooth.fxp", start: 919436, end: 950277 }, { filename: "/surge-data/patches_factory/Basses/Mellow.fxp", start: 950277, end: 981649 }, { filename: "/surge-data/patches_factory/Basses/Metal Square.fxp", start: 981649, end: 1005655 }, { filename: "/surge-data/patches_factory/Basses/Mmm... Pointy!.fxp", start: 1005655, end: 1029976 }, { filename: "/surge-data/patches_factory/Basses/Piano Bass.fxp", start: 1029976, end: 1105006 }, { filename: "/surge-data/patches_factory/Basses/Plain.fxp", start: 1105006, end: 1135929 }, { filename: "/surge-data/patches_factory/Basses/Ring Mayhem.fxp", start: 1135929, end: 1159534 }, { filename: "/surge-data/patches_factory/Basses/Rubber Bass.fxp", start: 1159534, end: 1190330 }, { filename: "/surge-data/patches_factory/Basses/Rumble.fxp", start: 1190330, end: 1214091 }, { filename: "/surge-data/patches_factory/Basses/Saw Lo-Fi.fxp", start: 1214091, end: 1244938 }, { filename: "/surge-data/patches_factory/Basses/Schnell.fxp", start: 1244938, end: 1268937 }, { filename: "/surge-data/patches_factory/Basses/Slow.fxp", start: 1268937, end: 1299888 }, { filename: "/surge-data/patches_factory/Basses/Smoothie.fxp", start: 1299888, end: 1330787 }, { filename: "/surge-data/patches_factory/Basses/Square Bass.fxp", start: 1330787, end: 1356567 }, { filename: "/surge-data/patches_factory/Basses/Squared.fxp", start: 1356567, end: 1387172 }, { filename: "/surge-data/patches_factory/Basses/Stable.fxp", start: 1387172, end: 1417477 }, { filename: "/surge-data/patches_factory/Basses/Static 1.fxp", start: 1417477, end: 1456632 }, { filename: "/surge-data/patches_factory/Basses/Static 2.fxp", start: 1456632, end: 1495216 }, { filename: "/surge-data/patches_factory/Basses/Stone.fxp", start: 1495216, end: 1525447 }, { filename: "/surge-data/patches_factory/Basses/Sub 1.fxp", start: 1525447, end: 1550589 }, { filename: "/surge-data/patches_factory/Basses/Sub 2.fxp", start: 1550589, end: 1581675 }, { filename: "/surge-data/patches_factory/Basses/Sub 3.fxp", start: 1581675, end: 1612308 }, { filename: "/surge-data/patches_factory/Basses/Sub 4.fxp", start: 1612308, end: 1642346 }, { filename: "/surge-data/patches_factory/Basses/Sub Square.fxp", start: 1642346, end: 1665544 }, { filename: "/surge-data/patches_factory/Basses/Tacky 1.fxp", start: 1665544, end: 1696528 }, { filename: "/surge-data/patches_factory/Basses/Tacky 2.fxp", start: 1696528, end: 1727441 }, { filename: "/surge-data/patches_factory/Basses/Theme.fxp", start: 1727441, end: 1767221 }, { filename: "/surge-data/patches_factory/Basses/WT Bass.fxp", start: 1767221, end: 1800362 }, { filename: "/surge-data/patches_factory/Basses/Wide Bassline.fxp", start: 1800362, end: 1831465 }, { filename: "/surge-data/patches_factory/Basses/Width.fxp", start: 1831465, end: 1864044 }, { filename: "/surge-data/patches_factory/Brass/Brassy.fxp", start: 1864044, end: 1889184 }, { filename: "/surge-data/patches_factory/Brass/Buggy Brass.fxp", start: 1889184, end: 1913782 }, { filename: "/surge-data/patches_factory/Brass/Crisp Noise Brass.fxp", start: 1913782, end: 1941603 }, { filename: "/surge-data/patches_factory/Brass/JX-10 Double Brass.fxp", start: 1941603, end: 1966559 }, { filename: "/surge-data/patches_factory/Brass/OB-8 Jump.fxp", start: 1966559, end: 1991512 }, { filename: "/surge-data/patches_factory/Brass/Plastic Brass.fxp", start: 1991512, end: 2018912 }, { filename: "/surge-data/patches_factory/Brass/Reso Brassy.fxp", start: 2018912, end: 2043869 }, { filename: "/surge-data/patches_factory/Brass/Synth Brass 1.fxp", start: 2043869, end: 2070712 }, { filename: "/surge-data/patches_factory/Brass/Synth Brass 2.fxp", start: 2070712, end: 2101339 }, { filename: "/surge-data/patches_factory/Brass/Synth Brass 3.fxp", start: 2101339, end: 2129146 }, { filename: "/surge-data/patches_factory/Brass/Toto Brass.fxp", start: 2129146, end: 2154102 }, { filename: "/surge-data/patches_factory/Chords/Inharmonic Stab.fxp", start: 2154102, end: 2177559 }, { filename: "/surge-data/patches_factory/Chords/Maj-Min Saw.fxp", start: 2177559, end: 2227667 }, { filename: "/surge-data/patches_factory/Chords/Maj-Min Stab.fxp", start: 2227667, end: 2250822 }, { filename: "/surge-data/patches_factory/Chords/Major 7 MkI.fxp", start: 2250822, end: 2282184 }, { filename: "/surge-data/patches_factory/Chords/Major 7 MkII.fxp", start: 2282184, end: 2313726 }, { filename: "/surge-data/patches_factory/Chords/Minor 7.fxp", start: 2313726, end: 2345088 }, { filename: "/surge-data/patches_factory/Chords/Minor Chord Retro Stab.fxp", start: 2345088, end: 2384542 }, { filename: "/surge-data/patches_factory/Chords/Tek Stab.fxp", start: 2384542, end: 2408707 }, { filename: "/surge-data/patches_factory/FX/Aggero.fxp", start: 2408707, end: 2449824 }, { filename: "/surge-data/patches_factory/FX/Alarm.fxp", start: 2449824, end: 2490863 }, { filename: "/surge-data/patches_factory/FX/Aliens.fxp", start: 2490863, end: 2580129 }, { filename: "/surge-data/patches_factory/FX/Bork.fxp", start: 2580129, end: 2619689 }, { filename: "/surge-data/patches_factory/FX/Busy.fxp", start: 2619689, end: 2642746 }, { filename: "/surge-data/patches_factory/FX/Chaotry.fxp", start: 2642746, end: 2683140 }, { filename: "/surge-data/patches_factory/FX/Crackling.fxp", start: 2683140, end: 2714964 }, { filename: "/surge-data/patches_factory/FX/DTMF.fxp", start: 2714964, end: 2738652 }, { filename: "/surge-data/patches_factory/FX/Damage Dealer.fxp", start: 2738652, end: 2762725 }, { filename: "/surge-data/patches_factory/FX/Die-ie-ie.fxp", start: 2762725, end: 2786105 }, { filename: "/surge-data/patches_factory/FX/Dishonest.fxp", start: 2786105, end: 2834788 }, { filename: "/surge-data/patches_factory/FX/Evil Sucker Seq.fxp", start: 2834788, end: 2859395 }, { filename: "/surge-data/patches_factory/FX/Fireworks.fxp", start: 2859395, end: 2891387 }, { filename: "/surge-data/patches_factory/FX/Fry's Holophoner.fxp", start: 2891387, end: 2922639 }, { filename: "/surge-data/patches_factory/FX/Geiger.fxp", start: 2922639, end: 2953898 }, { filename: "/surge-data/patches_factory/FX/Harm.fxp", start: 2953898, end: 2977494 }, { filename: "/surge-data/patches_factory/FX/Health Care.fxp", start: 2977494, end: 3027766 }, { filename: "/surge-data/patches_factory/FX/Metal Pluck.fxp", start: 3027766, end: 3051439 }, { filename: "/surge-data/patches_factory/FX/Radio Noise.fxp", start: 3051439, end: 3091162 }, { filename: "/surge-data/patches_factory/FX/Rather Low.fxp", start: 3091162, end: 3115018 }, { filename: "/surge-data/patches_factory/FX/Space Adventure 1.fxp", start: 3115018, end: 3139101 }, { filename: "/surge-data/patches_factory/FX/Space Adventure 2.fxp", start: 3139101, end: 3164371 }, { filename: "/surge-data/patches_factory/FX/Space Cadet.fxp", start: 3164371, end: 3188461 }, { filename: "/surge-data/patches_factory/FX/Spooky Fish.fxp", start: 3188461, end: 3448528 }, { filename: "/surge-data/patches_factory/FX/Unsettler.fxp", start: 3448528, end: 3472190 }, { filename: "/surge-data/patches_factory/FX/Vinyl.fxp", start: 3472190, end: 3495264 }, { filename: "/surge-data/patches_factory/FX/XG Stardust.fxp", start: 3495264, end: 3527296 }, { filename: "/surge-data/patches_factory/Keys/Artificial 1.fxp", start: 3527296, end: 3566217 }, { filename: "/surge-data/patches_factory/Keys/Artificial 2.fxp", start: 3566217, end: 3605193 }, { filename: "/surge-data/patches_factory/Keys/Church.fxp", start: 3605193, end: 3631984 }, { filename: "/surge-data/patches_factory/Keys/Circus 1.fxp", start: 3631984, end: 3655632 }, { filename: "/surge-data/patches_factory/Keys/Circus 2.fxp", start: 3655632, end: 3679326 }, { filename: "/surge-data/patches_factory/Keys/DX EP.fxp", start: 3679326, end: 3703806 }, { filename: "/surge-data/patches_factory/Keys/Digi Harpsi.fxp", start: 3703806, end: 3735651 }, { filename: "/surge-data/patches_factory/Keys/Dirt.fxp", start: 3735651, end: 3775824 }, { filename: "/surge-data/patches_factory/Keys/EP 1.fxp", start: 3775824, end: 3801622 }, { filename: "/surge-data/patches_factory/Keys/EP 2.fxp", start: 3801622, end: 3827984 }, { filename: "/surge-data/patches_factory/Keys/Experiment.fxp", start: 3827984, end: 3984026 }, { filename: "/surge-data/patches_factory/Keys/House Organ.fxp", start: 3984026, end: 4012022 }, { filename: "/surge-data/patches_factory/Keys/Organ 1.fxp", start: 4012022, end: 4040840 }, { filename: "/surge-data/patches_factory/Keys/Organ 2.fxp", start: 4040840, end: 4065447 }, { filename: "/surge-data/patches_factory/Keys/Organ 3.fxp", start: 4065447, end: 4122134 }, { filename: "/surge-data/patches_factory/Keys/Soft Suitcase.fxp", start: 4122134, end: 4146609 }, { filename: "/surge-data/patches_factory/Leads/Acidofil.fxp", start: 4146609, end: 4178152 }, { filename: "/surge-data/patches_factory/Leads/Agroculture.fxp", start: 4178152, end: 4210300 }, { filename: "/surge-data/patches_factory/Leads/Asymptote.fxp", start: 4210300, end: 4242362 }, { filename: "/surge-data/patches_factory/Leads/Bad Childhood.fxp", start: 4242362, end: 4273960 }, { filename: "/surge-data/patches_factory/Leads/Banjo Remains.fxp", start: 4273960, end: 4309507 }, { filename: "/surge-data/patches_factory/Leads/Banter.fxp", start: 4309507, end: 4341378 }, { filename: "/surge-data/patches_factory/Leads/Bee.fxp", start: 4341378, end: 4372859 }, { filename: "/surge-data/patches_factory/Leads/Bitten.fxp", start: 4372859, end: 4403285 }, { filename: "/surge-data/patches_factory/Leads/Boll.fxp", start: 4403285, end: 4434266 }, { filename: "/surge-data/patches_factory/Leads/Broken One.fxp", start: 4434266, end: 4465084 }, { filename: "/surge-data/patches_factory/Leads/Butter.fxp", start: 4465084, end: 4496055 }, { filename: "/surge-data/patches_factory/Leads/Caveman.fxp", start: 4496055, end: 4527841 }, { filename: "/surge-data/patches_factory/Leads/Cell.fxp", start: 4527841, end: 4575585 }, { filename: "/surge-data/patches_factory/Leads/Chatter.fxp", start: 4575585, end: 4607438 }, { filename: "/surge-data/patches_factory/Leads/Classic Lead 1.fxp", start: 4607438, end: 4637831 }, { filename: "/surge-data/patches_factory/Leads/Classic Lead 2.fxp", start: 4637831, end: 4669024 }, { filename: "/surge-data/patches_factory/Leads/Classical.fxp", start: 4669024, end: 4700993 }, { filename: "/surge-data/patches_factory/Leads/Clean Shit.fxp", start: 4700993, end: 4739471 }, { filename: "/surge-data/patches_factory/Leads/Condom.fxp", start: 4739471, end: 4770526 }, { filename: "/surge-data/patches_factory/Leads/Cottage.fxp", start: 4770526, end: 4835217 }, { filename: "/surge-data/patches_factory/Leads/Cray.fxp", start: 4835217, end: 4867530 }, { filename: "/surge-data/patches_factory/Leads/Crisp PWM.fxp", start: 4867530, end: 4915827 }, { filename: "/surge-data/patches_factory/Leads/DNA Sequencer.fxp", start: 4915827, end: 4947522 }, { filename: "/surge-data/patches_factory/Leads/Digi It.fxp", start: 4947522, end: 4978341 }, { filename: "/surge-data/patches_factory/Leads/Digi Portalead.fxp", start: 4978341, end: 5009450 }, { filename: "/surge-data/patches_factory/Leads/Distortionworks.fxp", start: 5009450, end: 5042151 }, { filename: "/surge-data/patches_factory/Leads/Dome.fxp", start: 5042151, end: 5072995 }, { filename: "/surge-data/patches_factory/Leads/Duck and Cover.fxp", start: 5072995, end: 5104936 }, { filename: "/surge-data/patches_factory/Leads/Eight.fxp", start: 5104936, end: 5134917 }, { filename: "/surge-data/patches_factory/Leads/Etwas.fxp", start: 5134917, end: 5166540 }, { filename: "/surge-data/patches_factory/Leads/FM Is Growing On Me.fxp", start: 5166540, end: 5197419 }, { filename: "/surge-data/patches_factory/Leads/FM Rock.fxp", start: 5197419, end: 5226102 }, { filename: "/surge-data/patches_factory/Leads/Fairy.fxp", start: 5226102, end: 5265983 }, { filename: "/surge-data/patches_factory/Leads/Flawed Science.fxp", start: 5265983, end: 5297618 }, { filename: "/surge-data/patches_factory/Leads/Fluff.fxp", start: 5297618, end: 5328427 }, { filename: "/surge-data/patches_factory/Leads/Formant Pulse.fxp", start: 5328427, end: 5368015 }, { filename: "/surge-data/patches_factory/Leads/Fuji.fxp", start: 5368015, end: 5399874 }, { filename: "/surge-data/patches_factory/Leads/Fundament.fxp", start: 5399874, end: 5446387 }, { filename: "/surge-data/patches_factory/Leads/Fyllo Dual.fxp", start: 5446387, end: 5478392 }, { filename: "/surge-data/patches_factory/Leads/Gallium Arsenic.fxp", start: 5478392, end: 5526055 }, { filename: "/surge-data/patches_factory/Leads/Generic.fxp", start: 5526055, end: 5558009 }, { filename: "/surge-data/patches_factory/Leads/Gliss Lead.fxp", start: 5558009, end: 5653856 }, { filename: "/surge-data/patches_factory/Leads/Harsh.fxp", start: 5653856, end: 5685915 }, { filename: "/surge-data/patches_factory/Leads/Harsher.fxp", start: 5685915, end: 5718234 }, { filename: "/surge-data/patches_factory/Leads/Hippo.fxp", start: 5718234, end: 5749216 }, { filename: "/surge-data/patches_factory/Leads/Hof.fxp", start: 5749216, end: 5781032 }, { filename: "/surge-data/patches_factory/Leads/In The Distance.fxp", start: 5781032, end: 5812589 }, { filename: "/surge-data/patches_factory/Leads/Kilkenny.fxp", start: 5812589, end: 5860820 }, { filename: "/surge-data/patches_factory/Leads/Koala 1.fxp", start: 5860820, end: 5891648 }, { filename: "/surge-data/patches_factory/Leads/Koala 2.fxp", start: 5891648, end: 5922300 }, { filename: "/surge-data/patches_factory/Leads/Kurasu.fxp", start: 5922300, end: 5953352 }, { filename: "/surge-data/patches_factory/Leads/Labcoat.fxp", start: 5953352, end: 5985065 }, { filename: "/surge-data/patches_factory/Leads/Later.fxp", start: 5985065, end: 6086561 }, { filename: "/surge-data/patches_factory/Leads/Legoland.fxp", start: 6086561, end: 6120748 }, { filename: "/surge-data/patches_factory/Leads/Lera.fxp", start: 6120748, end: 6168453 }, { filename: "/surge-data/patches_factory/Leads/Light.fxp", start: 6168453, end: 6199947 }, { filename: "/surge-data/patches_factory/Leads/Log Log.fxp", start: 6199947, end: 6231883 }, { filename: "/surge-data/patches_factory/Leads/Long Stocking.fxp", start: 6231883, end: 6263506 }, { filename: "/surge-data/patches_factory/Leads/Markov.fxp", start: 6263506, end: 6311854 }, { filename: "/surge-data/patches_factory/Leads/Moogy Saw.fxp", start: 6311854, end: 6343187 }, { filename: "/surge-data/patches_factory/Leads/Mosquito.fxp", start: 6343187, end: 6397304 }, { filename: "/surge-data/patches_factory/Leads/Motion.fxp", start: 6397304, end: 6428414 }, { filename: "/surge-data/patches_factory/Leads/Mundane.fxp", start: 6428414, end: 6459424 }, { filename: "/surge-data/patches_factory/Leads/Nastyfication.fxp", start: 6459424, end: 6499220 }, { filename: "/surge-data/patches_factory/Leads/Not Nearly As Harsh.fxp", start: 6499220, end: 6530572 }, { filename: "/surge-data/patches_factory/Leads/Octave Dodger.fxp", start: 6530572, end: 6563254 }, { filename: "/surge-data/patches_factory/Leads/Oldest Trick In The Book MW.fxp", start: 6563254, end: 6594087 }, { filename: "/surge-data/patches_factory/Leads/Organ Donor.fxp", start: 6594087, end: 6630210 }, { filename: "/surge-data/patches_factory/Leads/Owl.fxp", start: 6630210, end: 6661365 }, { filename: "/surge-data/patches_factory/Leads/Panda.fxp", start: 6661365, end: 6693700 }, { filename: "/surge-data/patches_factory/Leads/Pet.fxp", start: 6693700, end: 6734014 }, { filename: "/surge-data/patches_factory/Leads/Phase Pass.fxp", start: 6734014, end: 6765581 }, { filename: "/surge-data/patches_factory/Leads/Photon.fxp", start: 6765581, end: 6798534 }, { filename: "/surge-data/patches_factory/Leads/Play Nice.fxp", start: 6798534, end: 6830133 }, { filename: "/surge-data/patches_factory/Leads/Probability.fxp", start: 6830133, end: 6862074 }, { filename: "/surge-data/patches_factory/Leads/Qealchee.fxp", start: 6862074, end: 6893165 }, { filename: "/surge-data/patches_factory/Leads/Quick Basic.fxp", start: 6893165, end: 6917569 }, { filename: "/surge-data/patches_factory/Leads/Quirp.fxp", start: 6917569, end: 6948471 }, { filename: "/surge-data/patches_factory/Leads/Quiz.fxp", start: 6948471, end: 6979032 }, { filename: "/surge-data/patches_factory/Leads/Radon.fxp", start: 6979032, end: 7010863 }, { filename: "/surge-data/patches_factory/Leads/Resofest 1.fxp", start: 7010863, end: 7042510 }, { filename: "/surge-data/patches_factory/Leads/Resofest 2.fxp", start: 7042510, end: 7074225 }, { filename: "/surge-data/patches_factory/Leads/Resofest 3.fxp", start: 7074225, end: 7105131 }, { filename: "/surge-data/patches_factory/Leads/Resofest 4.fxp", start: 7105131, end: 7136709 }, { filename: "/surge-data/patches_factory/Leads/Riemann.fxp", start: 7136709, end: 7168626 }, { filename: "/surge-data/patches_factory/Leads/Rough.fxp", start: 7168626, end: 7199516 }, { filename: "/surge-data/patches_factory/Leads/Rundfunk Funk.fxp", start: 7199516, end: 7231881 }, { filename: "/surge-data/patches_factory/Leads/Saw Octaves.fxp", start: 7231881, end: 7264177 }, { filename: "/surge-data/patches_factory/Leads/Scooped.fxp", start: 7264177, end: 7295801 }, { filename: "/surge-data/patches_factory/Leads/Scream Lead.fxp", start: 7295801, end: 7329271 }, { filename: "/surge-data/patches_factory/Leads/Screamer.fxp", start: 7329271, end: 7353040 }, { filename: "/surge-data/patches_factory/Leads/Screamy Verby.fxp", start: 7353040, end: 7392236 }, { filename: "/surge-data/patches_factory/Leads/Semi-clip.fxp", start: 7392236, end: 7424653 }, { filename: "/surge-data/patches_factory/Leads/Serial.fxp", start: 7424653, end: 7459275 }, { filename: "/surge-data/patches_factory/Leads/Shanai.fxp", start: 7459275, end: 7492678 }, { filename: "/surge-data/patches_factory/Leads/Sharpish.fxp", start: 7492678, end: 7523992 }, { filename: "/surge-data/patches_factory/Leads/Sheep Clothing MW.fxp", start: 7523992, end: 7555643 }, { filename: "/surge-data/patches_factory/Leads/Simple ATC.fxp", start: 7555643, end: 7597357 }, { filename: "/surge-data/patches_factory/Leads/Simpler Times.fxp", start: 7597357, end: 7628407 }, { filename: "/surge-data/patches_factory/Leads/Sine Lead.fxp", start: 7628407, end: 7659340 }, { filename: "/surge-data/patches_factory/Leads/Sine-Saw Acidish.fxp", start: 7659340, end: 7706512 }, { filename: "/surge-data/patches_factory/Leads/Smoothness World Cup.fxp", start: 7706512, end: 7738063 }, { filename: "/surge-data/patches_factory/Leads/Smoothy Hollow.fxp", start: 7738063, end: 7771051 }, { filename: "/surge-data/patches_factory/Leads/Somewhere MW.fxp", start: 7771051, end: 7844482 }, { filename: "/surge-data/patches_factory/Leads/Square.fxp", start: 7844482, end: 7874567 }, { filename: "/surge-data/patches_factory/Leads/Squelch.fxp", start: 7874567, end: 7905832 }, { filename: "/surge-data/patches_factory/Leads/Squiggly.fxp", start: 7905832, end: 7941394 }, { filename: "/surge-data/patches_factory/Leads/Stepmother.fxp", start: 7941394, end: 7973466 }, { filename: "/surge-data/patches_factory/Leads/Sweepy.fxp", start: 7973466, end: 8004817 }, { filename: "/surge-data/patches_factory/Leads/Sync Harmonics.fxp", start: 8004817, end: 8036679 }, { filename: "/surge-data/patches_factory/Leads/Sync Lead.fxp", start: 8036679, end: 8068199 }, { filename: "/surge-data/patches_factory/Leads/Synth Guitar 1.fxp", start: 8068199, end: 8100242 }, { filename: "/surge-data/patches_factory/Leads/Synth Guitar 2.fxp", start: 8100242, end: 8132648 }, { filename: "/surge-data/patches_factory/Leads/Talky 1 MW.fxp", start: 8132648, end: 8163733 }, { filename: "/surge-data/patches_factory/Leads/Talky 2 MW.fxp", start: 8163733, end: 8195739 }, { filename: "/surge-data/patches_factory/Leads/Tank Top.fxp", start: 8195739, end: 8235915 }, { filename: "/surge-data/patches_factory/Leads/Tight Bassline.fxp", start: 8235915, end: 8266933 }, { filename: "/surge-data/patches_factory/Leads/Tok.fxp", start: 8266933, end: 8300214 }, { filename: "/surge-data/patches_factory/Leads/Tolk.fxp", start: 8300214, end: 8332511 }, { filename: "/surge-data/patches_factory/Leads/Triple.fxp", start: 8332511, end: 8363233 }, { filename: "/surge-data/patches_factory/Leads/Turbo Solo.fxp", start: 8363233, end: 8394621 }, { filename: "/surge-data/patches_factory/Leads/Turbo.fxp", start: 8394621, end: 8426157 }, { filename: "/surge-data/patches_factory/Leads/Untamed.fxp", start: 8426157, end: 8458210 }, { filename: "/surge-data/patches_factory/Leads/Up Down.fxp", start: 8458210, end: 8489465 }, { filename: "/surge-data/patches_factory/Leads/Very Chorus.fxp", start: 8489465, end: 8520992 }, { filename: "/surge-data/patches_factory/Leads/Violini Solo.fxp", start: 8520992, end: 8556089 }, { filename: "/surge-data/patches_factory/Leads/Vocal Lead.fxp", start: 8556089, end: 8589426 }, { filename: "/surge-data/patches_factory/Leads/WG 01.fxp", start: 8589426, end: 8621184 }, { filename: "/surge-data/patches_factory/Leads/Wombat.fxp", start: 8621184, end: 8653949 }, { filename: "/surge-data/patches_factory/Leads/Zero Zero One.fxp", start: 8653949, end: 8684952 }, { filename: "/surge-data/patches_factory/Leads/\xB5computer.fxp", start: 8684952, end: 8719064 }, { filename: "/surge-data/patches_factory/MPE/Baritonosaurus Saxus.fxp", start: 8719064, end: 8743577 }, { filename: "/surge-data/patches_factory/MPE/Bloom.fxp", start: 8743577, end: 8786224 }, { filename: "/surge-data/patches_factory/MPE/Coteaux du Giennois.fxp", start: 8786224, end: 8811023 }, { filename: "/surge-data/patches_factory/MPE/Lead With A Bell Attack.fxp", start: 8811023, end: 8919057 }, { filename: "/surge-data/patches_factory/MPE/Moving Day In The Caves.fxp", start: 8919057, end: 9011948 }, { filename: "/surge-data/patches_factory/MPE/Pad Plink 'n' Move.fxp", start: 9011948, end: 9161782 }, { filename: "/surge-data/patches_factory/MPE/Sticky.fxp", start: 9161782, end: 9203305 }, { filename: "/surge-data/patches_factory/MPE/The Elephant Told You.fxp", start: 9203305, end: 9228258 }, { filename: "/surge-data/patches_factory/MPE/The Shoebox.fxp", start: 9228258, end: 9303830 }, { filename: "/surge-data/patches_factory/Pads/Alias Pornography.fxp", start: 9303830, end: 9328872 }, { filename: "/surge-data/patches_factory/Pads/Assymetry.fxp", start: 9328872, end: 9364778 }, { filename: "/surge-data/patches_factory/Pads/Bell Pad.fxp", start: 9364778, end: 9422327 }, { filename: "/surge-data/patches_factory/Pads/Bells and Sweep.fxp", start: 9422327, end: 9504888 }, { filename: "/surge-data/patches_factory/Pads/Bright.fxp", start: 9504888, end: 9530063 }, { filename: "/surge-data/patches_factory/Pads/Burden.fxp", start: 9530063, end: 9554885 }, { filename: "/surge-data/patches_factory/Pads/Canadians.fxp", start: 9554885, end: 9647036 }, { filename: "/surge-data/patches_factory/Pads/Choir Pad Thing.fxp", start: 9647036, end: 9673504 }, { filename: "/surge-data/patches_factory/Pads/Chowning.fxp", start: 9673504, end: 9697744 }, { filename: "/surge-data/patches_factory/Pads/Communication.fxp", start: 9697744, end: 9727558 }, { filename: "/surge-data/patches_factory/Pads/Computers In Space.fxp", start: 9727558, end: 9817232 }, { filename: "/surge-data/patches_factory/Pads/Death To Gator.fxp", start: 9817232, end: 9842174 }, { filename: "/surge-data/patches_factory/Pads/Distant.fxp", start: 9842174, end: 9867081 }, { filename: "/surge-data/patches_factory/Pads/Distorted Choir 1.fxp", start: 9867081, end: 9958225 }, { filename: "/surge-data/patches_factory/Pads/Distorted Choir 2.fxp", start: 9958225, end: 10049529 }, { filename: "/surge-data/patches_factory/Pads/Endgame.fxp", start: 10049529, end: 10107525 }, { filename: "/surge-data/patches_factory/Pads/FM Pad.fxp", start: 10107525, end: 10131764 }, { filename: "/surge-data/patches_factory/Pads/Flux Capacitor.fxp", start: 10131764, end: 10156047 }, { filename: "/surge-data/patches_factory/Pads/Formants MW.fxp", start: 10156047, end: 10180860 }, { filename: "/surge-data/patches_factory/Pads/Ghost Pad.fxp", start: 10180860, end: 10206510 }, { filename: "/surge-data/patches_factory/Pads/Gliss Movement.fxp", start: 10206510, end: 10296014 }, { filename: "/surge-data/patches_factory/Pads/Growth.fxp", start: 10296014, end: 10320939 }, { filename: "/surge-data/patches_factory/Pads/Harmonic Sweep.fxp", start: 10320939, end: 10345948 }, { filename: "/surge-data/patches_factory/Pads/Harsh Saw.fxp", start: 10345948, end: 10370402 }, { filename: "/surge-data/patches_factory/Pads/Hmm....fxp", start: 10370402, end: 10426940 }, { filename: "/surge-data/patches_factory/Pads/Legacy.fxp", start: 10426940, end: 10451431 }, { filename: "/surge-data/patches_factory/Pads/Louder.fxp", start: 10451431, end: 10475179 }, { filename: "/surge-data/patches_factory/Pads/MKS-70 Warm Pad.fxp", start: 10475179, end: 10500314 }, { filename: "/surge-data/patches_factory/Pads/MW Pulsating.fxp", start: 10500314, end: 10527602 }, { filename: "/surge-data/patches_factory/Pads/Moody Statement.fxp", start: 10527602, end: 10675692 }, { filename: "/surge-data/patches_factory/Pads/Newton Was Evil.fxp", start: 10675692, end: 10700316 }, { filename: "/surge-data/patches_factory/Pads/Ooh.fxp", start: 10700316, end: 10726569 }, { filename: "/surge-data/patches_factory/Pads/Pad 1.fxp", start: 10726569, end: 10757250 }, { filename: "/surge-data/patches_factory/Pads/Pad 2 MW.fxp", start: 10757250, end: 10840833 }, { filename: "/surge-data/patches_factory/Pads/Pad 3.fxp", start: 10840833, end: 10865545 }, { filename: "/surge-data/patches_factory/Pads/Pad 4.fxp", start: 10865545, end: 10890161 }, { filename: "/surge-data/patches_factory/Pads/Pad 5.fxp", start: 10890161, end: 10914857 }, { filename: "/surge-data/patches_factory/Pads/Pad 6.fxp", start: 10914857, end: 10938836 }, { filename: "/surge-data/patches_factory/Pads/Pad 7.fxp", start: 10938836, end: 10988105 }, { filename: "/surge-data/patches_factory/Pads/Pad 8.fxp", start: 10988105, end: 11013991 }, { filename: "/surge-data/patches_factory/Pads/Primes.fxp", start: 11013991, end: 11104173 }, { filename: "/surge-data/patches_factory/Pads/Retro Choir.fxp", start: 11104173, end: 11135916 }, { filename: "/surge-data/patches_factory/Pads/Ringing.fxp", start: 11135916, end: 11160783 }, { filename: "/surge-data/patches_factory/Pads/Robochoir 1.fxp", start: 11160783, end: 11187516 }, { filename: "/surge-data/patches_factory/Pads/Robochoir 2.fxp", start: 11187516, end: 11218841 }, { filename: "/surge-data/patches_factory/Pads/Safety.fxp", start: 11218841, end: 11251975 }, { filename: "/surge-data/patches_factory/Pads/Sawteeth.fxp", start: 11251975, end: 11284415 }, { filename: "/surge-data/patches_factory/Pads/Semiconductor.fxp", start: 11284415, end: 11325699 }, { filename: "/surge-data/patches_factory/Pads/Semihaunt.fxp", start: 11325699, end: 11349392 }, { filename: "/surge-data/patches_factory/Pads/Smooth Dist.fxp", start: 11349392, end: 11384998 }, { filename: "/surge-data/patches_factory/Pads/Sparkly.fxp", start: 11384998, end: 11444440 }, { filename: "/surge-data/patches_factory/Pads/Sprinkly.fxp", start: 11444440, end: 11534806 }, { filename: "/surge-data/patches_factory/Pads/Still.fxp", start: 11534806, end: 11561527 }, { filename: "/surge-data/patches_factory/Pads/Stretch.fxp", start: 11561527, end: 11585589 }, { filename: "/surge-data/patches_factory/Pads/Subtle Comb Strings.fxp", start: 11585589, end: 11610490 }, { filename: "/surge-data/patches_factory/Pads/Sunday.fxp", start: 11610490, end: 11635150 }, { filename: "/surge-data/patches_factory/Pads/Super.fxp", start: 11635150, end: 11660416 }, { filename: "/surge-data/patches_factory/Pads/Synth Choir MW O-Ah.fxp", start: 11660416, end: 11686260 }, { filename: "/surge-data/patches_factory/Pads/Verb Pad.fxp", start: 11686260, end: 11711323 }, { filename: "/surge-data/patches_factory/Pads/Well.fxp", start: 11711323, end: 11751690 }, { filename: "/surge-data/patches_factory/Pads/Winter Warmer.fxp", start: 11751690, end: 11806997 }, { filename: "/surge-data/patches_factory/Pads/Worried.fxp", start: 11806997, end: 11833603 }, { filename: "/surge-data/patches_factory/Pads/Xbox 1.fxp", start: 11833603, end: 11857747 }, { filename: "/surge-data/patches_factory/Pads/Xbox 2.fxp", start: 11857747, end: 11882801 }, { filename: "/surge-data/patches_factory/Pads/Yeti Funeral.fxp", start: 11882801, end: 11911578 }, { filename: "/surge-data/patches_factory/Percussion/Drum One.fxp", start: 11911578, end: 11935575 }, { filename: "/surge-data/patches_factory/Percussion/Kick 909ish.fxp", start: 11935575, end: 11959030 }, { filename: "/surge-data/patches_factory/Percussion/Kick Tech 1.fxp", start: 11959030, end: 11985008 }, { filename: "/surge-data/patches_factory/Percussion/Kick Tech 2.fxp", start: 11985008, end: 12009511 }, { filename: "/surge-data/patches_factory/Percussion/Snare Tight.fxp", start: 12009511, end: 12036404 }, { filename: "/surge-data/patches_factory/Percussion/Synth Tom 1.fxp", start: 12036404, end: 12059709 }, { filename: "/surge-data/patches_factory/Percussion/Synth Tom 2.fxp", start: 12059709, end: 12083936 }, { filename: "/surge-data/patches_factory/Percussion/Synth Tom 3.fxp", start: 12083936, end: 12108165 }, { filename: "/surge-data/patches_factory/Percussion/Verber.fxp", start: 12108165, end: 12132607 }, { filename: "/surge-data/patches_factory/Plucks/80s Gliss.fxp", start: 12132607, end: 12171682 }, { filename: "/surge-data/patches_factory/Plucks/ACME.fxp", start: 12171682, end: 12197611 }, { filename: "/surge-data/patches_factory/Plucks/Agropop.fxp", start: 12197611, end: 12223588 }, { filename: "/surge-data/patches_factory/Plucks/Ambient E-Guitar.fxp", start: 12223588, end: 12248994 }, { filename: "/surge-data/patches_factory/Plucks/Artificial.fxp", start: 12248994, end: 12288807 }, { filename: "/surge-data/patches_factory/Plucks/Asymmetry.fxp", start: 12288807, end: 12313177 }, { filename: "/surge-data/patches_factory/Plucks/Battered Beauty.fxp", start: 12313177, end: 12402509 }, { filename: "/surge-data/patches_factory/Plucks/Bell 1.fxp", start: 12402509, end: 12458606 }, { filename: "/surge-data/patches_factory/Plucks/Bell 2.fxp", start: 12458606, end: 12495131 }, { filename: "/surge-data/patches_factory/Plucks/Belle.fxp", start: 12495131, end: 12519764 }, { filename: "/surge-data/patches_factory/Plucks/Bite.fxp", start: 12519764, end: 12544413 }, { filename: "/surge-data/patches_factory/Plucks/Blekinge.fxp", start: 12544413, end: 12573282 }, { filename: "/surge-data/patches_factory/Plucks/Brut de Bollebygd.fxp", start: 12573282, end: 12634400 }, { filename: "/surge-data/patches_factory/Plucks/CLRKSWRD.fxp", start: 12634400, end: 12658769 }, { filename: "/surge-data/patches_factory/Plucks/Clean.fxp", start: 12658769, end: 12748550 }, { filename: "/surge-data/patches_factory/Plucks/Comb Pluck.fxp", start: 12748550, end: 12772793 }, { filename: "/surge-data/patches_factory/Plucks/Convex.fxp", start: 12772793, end: 12796910 }, { filename: "/surge-data/patches_factory/Plucks/Cuto.fxp", start: 12796910, end: 12883676 }, { filename: "/surge-data/patches_factory/Plucks/Delay Dancer.fxp", start: 12883676, end: 12909439 }, { filename: "/surge-data/patches_factory/Plucks/Delay Pops 1.fxp", start: 12909439, end: 12935147 }, { filename: "/surge-data/patches_factory/Plucks/Delay Pops 2.fxp", start: 12935147, end: 12975492 }, { filename: "/surge-data/patches_factory/Plucks/Delay Pops 3.fxp", start: 12975492, end: 12999300 }, { filename: "/surge-data/patches_factory/Plucks/Delay Pops 4.fxp", start: 12999300, end: 13259936 }, { filename: "/surge-data/patches_factory/Plucks/Delay Pops 5.fxp", start: 13259936, end: 13520574 }, { filename: "/surge-data/patches_factory/Plucks/Diamonds.fxp", start: 13520574, end: 13547093 }, { filename: "/surge-data/patches_factory/Plucks/E-Guitar.fxp", start: 13547093, end: 13583659 }, { filename: "/surge-data/patches_factory/Plucks/East.fxp", start: 13583659, end: 13639230 }, { filename: "/surge-data/patches_factory/Plucks/Enhanced Forest.fxp", start: 13639230, end: 13663652 }, { filename: "/surge-data/patches_factory/Plucks/FM Pluck.fxp", start: 13663652, end: 13688080 }, { filename: "/surge-data/patches_factory/Plucks/FM Poops.fxp", start: 13688080, end: 13711864 }, { filename: "/surge-data/patches_factory/Plucks/Falling Down.fxp", start: 13711864, end: 13736096 }, { filename: "/surge-data/patches_factory/Plucks/Fantasy Bell.fxp", start: 13736096, end: 13776076 }, { filename: "/surge-data/patches_factory/Plucks/Fluortant.fxp", start: 13776076, end: 13816781 }, { filename: "/surge-data/patches_factory/Plucks/Fog.fxp", start: 13816781, end: 13851698 }, { filename: "/surge-data/patches_factory/Plucks/Forever.fxp", start: 13851698, end: 13875416 }, { filename: "/surge-data/patches_factory/Plucks/Freedom Fries.fxp", start: 13875416, end: 13906063 }, { filename: "/surge-data/patches_factory/Plucks/Friendly.fxp", start: 13906063, end: 13931084 }, { filename: "/surge-data/patches_factory/Plucks/Frog.fxp", start: 13931084, end: 13955900 }, { filename: "/surge-data/patches_factory/Plucks/Gliss Pluck Distorted.fxp", start: 13955900, end: 13988266 }, { filename: "/surge-data/patches_factory/Plucks/Gliss Pluck.fxp", start: 13988266, end: 14020899 }, { filename: "/surge-data/patches_factory/Plucks/Good Childhood.fxp", start: 14020899, end: 14044999 }, { filename: "/surge-data/patches_factory/Plucks/Guitar.fxp", start: 14044999, end: 14175635 }, { filename: "/surge-data/patches_factory/Plucks/Half FM.fxp", start: 14175635, end: 14201068 }, { filename: "/surge-data/patches_factory/Plucks/Happy.fxp", start: 14201068, end: 14226127 }, { filename: "/surge-data/patches_factory/Plucks/Harmonics 1.fxp", start: 14226127, end: 14266530 }, { filename: "/surge-data/patches_factory/Plucks/Harmonics 2.fxp", start: 14266530, end: 14306517 }, { filename: "/surge-data/patches_factory/Plucks/Hasselhoff.fxp", start: 14306517, end: 14331846 }, { filename: "/surge-data/patches_factory/Plucks/Hybrid 1.fxp", start: 14331846, end: 14380962 }, { filename: "/surge-data/patches_factory/Plucks/Hybrid 2.fxp", start: 14380962, end: 14539502 }, { filename: "/surge-data/patches_factory/Plucks/Icebreaker.fxp", start: 14539502, end: 14564518 }, { filename: "/surge-data/patches_factory/Plucks/Late Fall.fxp", start: 14564518, end: 14589217 }, { filename: "/surge-data/patches_factory/Plucks/Light 1.fxp", start: 14589217, end: 14618384 }, { filename: "/surge-data/patches_factory/Plucks/Light 2.fxp", start: 14618384, end: 14655494 }, { filename: "/surge-data/patches_factory/Plucks/Lighter.fxp", start: 14655494, end: 14680375 }, { filename: "/surge-data/patches_factory/Plucks/Lil' Exploders.fxp", start: 14680375, end: 14704262 }, { filename: "/surge-data/patches_factory/Plucks/Lo-Fi Pluck.fxp", start: 14704262, end: 14732652 }, { filename: "/surge-data/patches_factory/Plucks/MW Morph.fxp", start: 14732652, end: 14756987 }, { filename: "/surge-data/patches_factory/Plucks/Magic Music Box.fxp", start: 14756987, end: 14785937 }, { filename: "/surge-data/patches_factory/Plucks/Magical Guitar.fxp", start: 14785937, end: 14826773 }, { filename: "/surge-data/patches_factory/Plucks/Man Machine.fxp", start: 14826773, end: 14850822 }, { filename: "/surge-data/patches_factory/Plucks/Messy.fxp", start: 14850822, end: 14874811 }, { filename: "/surge-data/patches_factory/Plucks/Metallic.fxp", start: 14874811, end: 14899193 }, { filename: "/surge-data/patches_factory/Plucks/Mol.fxp", start: 14899193, end: 14923672 }, { filename: "/surge-data/patches_factory/Plucks/Mollusk.fxp", start: 14923672, end: 14948927 }, { filename: "/surge-data/patches_factory/Plucks/Mr. Sparkle.fxp", start: 14948927, end: 14973014 }, { filename: "/surge-data/patches_factory/Plucks/Mystic.fxp", start: 14973014, end: 15005360 }, { filename: "/surge-data/patches_factory/Plucks/Nice Pluck 1.fxp", start: 15005360, end: 15030199 }, { filename: "/surge-data/patches_factory/Plucks/Nice Pluck 2.fxp", start: 15030199, end: 15055239 }, { filename: "/surge-data/patches_factory/Plucks/Nice Pluck 3.fxp", start: 15055239, end: 15111862 }, { filename: "/surge-data/patches_factory/Plucks/Nice Pluck 4.fxp", start: 15111862, end: 15136287 }, { filename: "/surge-data/patches_factory/Plucks/Nice Pluck 5.fxp", start: 15136287, end: 15160652 }, { filename: "/surge-data/patches_factory/Plucks/Nolla.fxp", start: 15160652, end: 15257925 }, { filename: "/surge-data/patches_factory/Plucks/Norrland.fxp", start: 15257925, end: 15282228 }, { filename: "/surge-data/patches_factory/Plucks/Piano Remains 1.fxp", start: 15282228, end: 15340177 }, { filename: "/surge-data/patches_factory/Plucks/Piano Remains 2.fxp", start: 15340177, end: 15398687 }, { filename: "/surge-data/patches_factory/Plucks/Pie.fxp", start: 15398687, end: 15423325 }, { filename: "/surge-data/patches_factory/Plucks/Pinkerton Tinfurter.fxp", start: 15423325, end: 15450269 }, { filename: "/surge-data/patches_factory/Plucks/Pol Pot.fxp", start: 15450269, end: 15479929 }, { filename: "/surge-data/patches_factory/Plucks/Pulsar.fxp", start: 15479929, end: 15562464 }, { filename: "/surge-data/patches_factory/Plucks/Pulsii.fxp", start: 15562464, end: 15586447 }, { filename: "/surge-data/patches_factory/Plucks/Pure Square.fxp", start: 15586447, end: 15610292 }, { filename: "/surge-data/patches_factory/Plucks/Retrofit.fxp", start: 15610292, end: 15634814 }, { filename: "/surge-data/patches_factory/Plucks/Reverend B.fxp", start: 15634814, end: 15659619 }, { filename: "/surge-data/patches_factory/Plucks/Rutherford Menskin MW.fxp", start: 15659619, end: 15685603 }, { filename: "/surge-data/patches_factory/Plucks/Saw Pluck.fxp", start: 15685603, end: 15710656 }, { filename: "/surge-data/patches_factory/Plucks/Scrape Pluck.fxp", start: 15710656, end: 15835873 }, { filename: "/surge-data/patches_factory/Plucks/Sharpness.fxp", start: 15835873, end: 15859824 }, { filename: "/surge-data/patches_factory/Plucks/Simple PW.fxp", start: 15859824, end: 15883222 }, { filename: "/surge-data/patches_factory/Plucks/Simple Waveguide.fxp", start: 15883222, end: 15906442 }, { filename: "/surge-data/patches_factory/Plucks/Sinus Verby Pops.fxp", start: 15906442, end: 15930197 }, { filename: "/surge-data/patches_factory/Plucks/Snap.fxp", start: 15930197, end: 15961747 }, { filename: "/surge-data/patches_factory/Plucks/Soft Space Oboe Pops.fxp", start: 15961747, end: 15985494 }, { filename: "/surge-data/patches_factory/Plucks/Soft Sync Saw.fxp", start: 15985494, end: 16015234 }, { filename: "/surge-data/patches_factory/Plucks/Soift.fxp", start: 16015234, end: 16040087 }, { filename: "/surge-data/patches_factory/Plucks/Spell.fxp", start: 16040087, end: 16073654 }, { filename: "/surge-data/patches_factory/Plucks/Square Blinks.fxp", start: 16073654, end: 16097463 }, { filename: "/surge-data/patches_factory/Plucks/Square Pop.fxp", start: 16097463, end: 16121309 }, { filename: "/surge-data/patches_factory/Plucks/Sync Echo.fxp", start: 16121309, end: 16146112 }, { filename: "/surge-data/patches_factory/Plucks/Sync Pluck.fxp", start: 16146112, end: 16171280 }, { filename: "/surge-data/patches_factory/Plucks/Sync Square Pluck.fxp", start: 16171280, end: 16194929 }, { filename: "/surge-data/patches_factory/Plucks/That Comb Magic.fxp", start: 16194929, end: 16218830 }, { filename: "/surge-data/patches_factory/Plucks/The 1980s.fxp", start: 16218830, end: 16242730 }, { filename: "/surge-data/patches_factory/Plucks/Thingamajob.fxp", start: 16242730, end: 16267855 }, { filename: "/surge-data/patches_factory/Plucks/Tinker.fxp", start: 16267855, end: 16292001 }, { filename: "/surge-data/patches_factory/Plucks/Trancy.fxp", start: 16292001, end: 16316647 }, { filename: "/surge-data/patches_factory/Plucks/Ultra Violet.fxp", start: 16316647, end: 16344858 }, { filename: "/surge-data/patches_factory/Plucks/VHS Soundtrack.fxp", start: 16344858, end: 16369788 }, { filename: "/surge-data/patches_factory/Plucks/Wire MW.fxp", start: 16369788, end: 16393756 }, { filename: "/surge-data/patches_factory/Plucks/Wire.fxp", start: 16393756, end: 16417963 }, { filename: "/surge-data/patches_factory/Plucks/Woody.fxp", start: 16417963, end: 16474790 }, { filename: "/surge-data/patches_factory/Plucks/You Fairy.fxp", start: 16474790, end: 16499071 }, { filename: "/surge-data/patches_factory/Polysynths/1804.fxp", start: 16499071, end: 16523582 }, { filename: "/surge-data/patches_factory/Polysynths/Ahh Polly.fxp", start: 16523582, end: 16548201 }, { filename: "/surge-data/patches_factory/Polysynths/Analyse.fxp", start: 16548201, end: 16588987 }, { filename: "/surge-data/patches_factory/Polysynths/Anthemish 1.fxp", start: 16588987, end: 16614630 }, { filename: "/surge-data/patches_factory/Polysynths/Anthemish 2.fxp", start: 16614630, end: 16639511 }, { filename: "/surge-data/patches_factory/Polysynths/Anthemish 3.fxp", start: 16639511, end: 16663932 }, { filename: "/surge-data/patches_factory/Polysynths/Bolibompa.fxp", start: 16663932, end: 16688294 }, { filename: "/surge-data/patches_factory/Polysynths/Boss.fxp", start: 16688294, end: 16712498 }, { filename: "/surge-data/patches_factory/Polysynths/Call.fxp", start: 16712498, end: 16745434 }, { filename: "/surge-data/patches_factory/Polysynths/Concave.fxp", start: 16745434, end: 16770162 }, { filename: "/surge-data/patches_factory/Polysynths/Dirty Hole.fxp", start: 16770162, end: 16793941 }, { filename: "/surge-data/patches_factory/Polysynths/Disturbing Resonance.fxp", start: 16793941, end: 16818536 }, { filename: "/surge-data/patches_factory/Polysynths/Embarrass.fxp", start: 16818536, end: 16844921 }, { filename: "/surge-data/patches_factory/Polysynths/Eyan.fxp", start: 16844921, end: 16934987 }, { filename: "/surge-data/patches_factory/Polysynths/FM Poly.fxp", start: 16934987, end: 16959442 }, { filename: "/surge-data/patches_factory/Polysynths/Failure.fxp", start: 16959442, end: 16983973 }, { filename: "/surge-data/patches_factory/Polysynths/Fast Poly.fxp", start: 16983973, end: 17007763 }, { filename: "/surge-data/patches_factory/Polysynths/Fat Curtis.fxp", start: 17007763, end: 17032711 }, { filename: "/surge-data/patches_factory/Polysynths/Filter Mod.fxp", start: 17032711, end: 17057444 }, { filename: "/surge-data/patches_factory/Polysynths/Filter Sweep.fxp", start: 17057444, end: 17082395 }, { filename: "/surge-data/patches_factory/Polysynths/Fonk.fxp", start: 17082395, end: 17181747 }, { filename: "/surge-data/patches_factory/Polysynths/Formant Sweep.fxp", start: 17181747, end: 17221639 }, { filename: "/surge-data/patches_factory/Polysynths/Fun With Feedback.fxp", start: 17221639, end: 17244930 }, { filename: "/surge-data/patches_factory/Polysynths/Gentle.fxp", start: 17244930, end: 17281429 }, { filename: "/surge-data/patches_factory/Polysynths/Havoc.fxp", start: 17281429, end: 17305620 }, { filename: "/surge-data/patches_factory/Polysynths/Hombre.fxp", start: 17305620, end: 17338949 }, { filename: "/surge-data/patches_factory/Polysynths/Hugeness.fxp", start: 17338949, end: 17363356 }, { filename: "/surge-data/patches_factory/Polysynths/Instant Coffee PWM.fxp", start: 17363356, end: 17387618 }, { filename: "/surge-data/patches_factory/Polysynths/Japanese Space-ulation Wheel.fxp", start: 17387618, end: 17412990 }, { filename: "/surge-data/patches_factory/Polysynths/Japanese Unison.fxp", start: 17412990, end: 17437374 }, { filename: "/surge-data/patches_factory/Polysynths/Jim.fxp", start: 17437374, end: 17494389 }, { filename: "/surge-data/patches_factory/Polysynths/Juno-60 Strings.fxp", start: 17494389, end: 17526230 }, { filename: "/surge-data/patches_factory/Polysynths/Jupiter-8.fxp", start: 17526230, end: 17551186 }, { filename: "/surge-data/patches_factory/Polysynths/Keep 'em Coming.fxp", start: 17551186, end: 17590750 }, { filename: "/surge-data/patches_factory/Polysynths/Korg Triton.fxp", start: 17590750, end: 18140032 }, { filename: "/surge-data/patches_factory/Polysynths/Larger.fxp", start: 18140032, end: 18163908 }, { filename: "/surge-data/patches_factory/Polysynths/Licht.fxp", start: 18163908, end: 18188458 }, { filename: "/surge-data/patches_factory/Polysynths/MG.fxp", start: 18188458, end: 18213255 }, { filename: "/surge-data/patches_factory/Polysynths/MacLaurin.fxp", start: 18213255, end: 18238221 }, { filename: "/surge-data/patches_factory/Polysynths/Mega Mega.fxp", start: 18238221, end: 18263434 }, { filename: "/surge-data/patches_factory/Polysynths/Megasynth 1.fxp", start: 18263434, end: 18287709 }, { filename: "/surge-data/patches_factory/Polysynths/Megasynth 2.fxp", start: 18287709, end: 18312101 }, { filename: "/surge-data/patches_factory/Polysynths/Megasynth 3.fxp", start: 18312101, end: 18336953 }, { filename: "/surge-data/patches_factory/Polysynths/Megasynth 4.fxp", start: 18336953, end: 18361149 }, { filename: "/surge-data/patches_factory/Polysynths/Melon.fxp", start: 18361149, end: 18385276 }, { filename: "/surge-data/patches_factory/Polysynths/Messy.fxp", start: 18385276, end: 18409048 }, { filename: "/surge-data/patches_factory/Polysynths/Metal Chonk.fxp", start: 18409048, end: 18433377 }, { filename: "/surge-data/patches_factory/Polysynths/Noise Tone.fxp", start: 18433377, end: 18459084 }, { filename: "/surge-data/patches_factory/Polysynths/Notched Saws.fxp", start: 18459084, end: 18484421 }, { filename: "/surge-data/patches_factory/Polysynths/Oberheim Dreams.fxp", start: 18484421, end: 18509030 }, { filename: "/surge-data/patches_factory/Polysynths/Oiro.fxp", start: 18509030, end: 18663807 }, { filename: "/surge-data/patches_factory/Polysynths/Ol' Sampler.fxp", start: 18663807, end: 18721391 }, { filename: "/surge-data/patches_factory/Polysynths/Old Square.fxp", start: 18721391, end: 18746349 }, { filename: "/surge-data/patches_factory/Polysynths/Oldie.fxp", start: 18746349, end: 18770218 }, { filename: "/surge-data/patches_factory/Polysynths/PPG Choir.fxp", start: 18770218, end: 18810250 }, { filename: "/surge-data/patches_factory/Polysynths/PPG Dreams.fxp", start: 18810250, end: 18835203 }, { filename: "/surge-data/patches_factory/Polysynths/PWM Avenger.fxp", start: 18835203, end: 18859590 }, { filename: "/surge-data/patches_factory/Polysynths/Past Tense.fxp", start: 18859590, end: 18887444 }, { filename: "/surge-data/patches_factory/Polysynths/Phasey.fxp", start: 18887444, end: 18922059 }, { filename: "/surge-data/patches_factory/Polysynths/Play Louder.fxp", start: 18922059, end: 18946538 }, { filename: "/surge-data/patches_factory/Polysynths/Ploppy.fxp", start: 18946538, end: 18970499 }, { filename: "/surge-data/patches_factory/Polysynths/Poly Ahhs.fxp", start: 18970499, end: 19010398 }, { filename: "/surge-data/patches_factory/Polysynths/Poly Lala.fxp", start: 19010398, end: 19037219 }, { filename: "/surge-data/patches_factory/Polysynths/Polymoog.fxp", start: 19037219, end: 19062356 }, { filename: "/surge-data/patches_factory/Polysynths/Prophet VS.fxp", start: 19062356, end: 19094200 }, { filename: "/surge-data/patches_factory/Polysynths/Quantization Choice.fxp", start: 19094200, end: 19128042 }, { filename: "/surge-data/patches_factory/Polysynths/Quasi.fxp", start: 19128042, end: 19154389 }, { filename: "/surge-data/patches_factory/Polysynths/Quote.fxp", start: 19154389, end: 19178682 }, { filename: "/surge-data/patches_factory/Polysynths/Ralph.fxp", start: 19178682, end: 19203050 }, { filename: "/surge-data/patches_factory/Polysynths/Reset.fxp", start: 19203050, end: 19226928 }, { filename: "/surge-data/patches_factory/Polysynths/Retrofit.fxp", start: 19226928, end: 19251454 }, { filename: "/surge-data/patches_factory/Polysynths/Retrograde.fxp", start: 19251454, end: 19275577 }, { filename: "/surge-data/patches_factory/Polysynths/Rez.fxp", start: 19275577, end: 19299389 }, { filename: "/surge-data/patches_factory/Polysynths/Ring Sweep.fxp", start: 19299389, end: 19339005 }, { filename: "/surge-data/patches_factory/Polysynths/Ringo.fxp", start: 19339005, end: 19362810 }, { filename: "/surge-data/patches_factory/Polysynths/Ruler.fxp", start: 19362810, end: 19456609 }, { filename: "/surge-data/patches_factory/Polysynths/Rusty.fxp", start: 19456609, end: 19481459 }, { filename: "/surge-data/patches_factory/Polysynths/Separate Ways.fxp", start: 19481459, end: 19506404 }, { filename: "/surge-data/patches_factory/Polysynths/Serious Distortion.fxp", start: 19506404, end: 19543868 }, { filename: "/surge-data/patches_factory/Polysynths/Shenanigans.fxp", start: 19543868, end: 19585878 }, { filename: "/surge-data/patches_factory/Polysynths/Simplistic.fxp", start: 19585878, end: 19609761 }, { filename: "/surge-data/patches_factory/Polysynths/Sine Saw 7.fxp", start: 19609761, end: 19650317 }, { filename: "/surge-data/patches_factory/Polysynths/Sine Saw.fxp", start: 19650317, end: 19690799 }, { filename: "/surge-data/patches_factory/Polysynths/Sizzling Sweep.fxp", start: 19690799, end: 19715327 }, { filename: "/surge-data/patches_factory/Polysynths/Skatteverket.fxp", start: 19715327, end: 19759280 }, { filename: "/surge-data/patches_factory/Polysynths/Slow Poly MW.fxp", start: 19759280, end: 19784083 }, { filename: "/surge-data/patches_factory/Polysynths/Smooth Stabs.fxp", start: 19784083, end: 19809046 }, { filename: "/surge-data/patches_factory/Polysynths/Space FM.fxp", start: 19809046, end: 19832996 }, { filename: "/surge-data/patches_factory/Polysynths/Spacematron.fxp", start: 19832996, end: 19856985 }, { filename: "/surge-data/patches_factory/Polysynths/Spik.fxp", start: 19856985, end: 19881187 }, { filename: "/surge-data/patches_factory/Polysynths/Step Portamento.fxp", start: 19881187, end: 19909552 }, { filename: "/surge-data/patches_factory/Polysynths/Super Jupiter.fxp", start: 19909552, end: 19934498 }, { filename: "/surge-data/patches_factory/Polysynths/Taikonaut.fxp", start: 19934498, end: 19959250 }, { filename: "/surge-data/patches_factory/Polysynths/Tarnce.fxp", start: 19959250, end: 19991663 }, { filename: "/surge-data/patches_factory/Polysynths/Thynchronization.fxp", start: 19991663, end: 20015797 }, { filename: "/surge-data/patches_factory/Polysynths/Uni 1.fxp", start: 20015797, end: 20040200 }, { filename: "/surge-data/patches_factory/Polysynths/Uni 2.fxp", start: 20040200, end: 20064821 }, { filename: "/surge-data/patches_factory/Polysynths/Uni Saw FB.fxp", start: 20064821, end: 20088914 }, { filename: "/surge-data/patches_factory/Polysynths/Vel 2 Cutoff.fxp", start: 20088914, end: 20113056 }, { filename: "/surge-data/patches_factory/Polysynths/Violini Poly.fxp", start: 20113056, end: 20139744 }, { filename: "/surge-data/patches_factory/Polysynths/Waver.fxp", start: 20139744, end: 20179448 }, { filename: "/surge-data/patches_factory/Polysynths/Xpander 1.fxp", start: 20179448, end: 20211892 }, { filename: "/surge-data/patches_factory/Polysynths/Xpander 2.fxp", start: 20211892, end: 20243735 }, { filename: "/surge-data/patches_factory/Polysynths/Zizzly Saw.fxp", start: 20243735, end: 20333397 }, { filename: "/surge-data/patches_factory/Sequences/Acid Seq 1.fxp", start: 20333397, end: 20357769 }, { filename: "/surge-data/patches_factory/Sequences/Acid Seq 2.fxp", start: 20357769, end: 20381736 }, { filename: "/surge-data/patches_factory/Sequences/Acid Seq 3.fxp", start: 20381736, end: 20405766 }, { filename: "/surge-data/patches_factory/Sequences/Barrelish.fxp", start: 20405766, end: 20462625 }, { filename: "/surge-data/patches_factory/Sequences/Bell Seq.fxp", start: 20462625, end: 20545096 }, { filename: "/surge-data/patches_factory/Sequences/Bit Seq.fxp", start: 20545096, end: 20570128 }, { filename: "/surge-data/patches_factory/Sequences/Burial Ground.fxp", start: 20570128, end: 20602795 }, { filename: "/surge-data/patches_factory/Sequences/Calm.fxp", start: 20602795, end: 20634912 }, { filename: "/surge-data/patches_factory/Sequences/Comb Seq.fxp", start: 20634912, end: 20659785 }, { filename: "/surge-data/patches_factory/Sequences/Damn Aliens.fxp", start: 20659785, end: 20684697 }, { filename: "/surge-data/patches_factory/Sequences/Distorted Glassy Seq.fxp", start: 20684697, end: 20709905 }, { filename: "/surge-data/patches_factory/Sequences/Evilish.fxp", start: 20709905, end: 20878071 }, { filename: "/surge-data/patches_factory/Sequences/FB Seq.fxp", start: 20878071, end: 20903054 }, { filename: "/surge-data/patches_factory/Sequences/FM Motion Sweep.fxp", start: 20903054, end: 20927064 }, { filename: "/surge-data/patches_factory/Sequences/FM Seq.fxp", start: 20927064, end: 20959747 }, { filename: "/surge-data/patches_factory/Sequences/Fifth Seq.fxp", start: 20959747, end: 21015072 }, { filename: "/surge-data/patches_factory/Sequences/Filter Buildup.fxp", start: 21015072, end: 21038938 }, { filename: "/surge-data/patches_factory/Sequences/Fold Sseq.fxp", start: 21038938, end: 21062872 }, { filename: "/surge-data/patches_factory/Sequences/Game On 1.fxp", start: 21062872, end: 21086345 }, { filename: "/surge-data/patches_factory/Sequences/Game On 2.fxp", start: 21086345, end: 21110898 }, { filename: "/surge-data/patches_factory/Sequences/Game On 3.fxp", start: 21110898, end: 21135675 }, { filename: "/surge-data/patches_factory/Sequences/Gate Chord.fxp", start: 21135675, end: 21159791 }, { filename: "/surge-data/patches_factory/Sequences/Hovercar Championship.fxp", start: 21159791, end: 21191842 }, { filename: "/surge-data/patches_factory/Sequences/I Want To Get Well.fxp", start: 21191842, end: 21231053 }, { filename: "/surge-data/patches_factory/Sequences/Madness.fxp", start: 21231053, end: 21263181 }, { filename: "/surge-data/patches_factory/Sequences/Multi Seq.fxp", start: 21263181, end: 21288062 }, { filename: "/surge-data/patches_factory/Sequences/Noise Bass.fxp", start: 21288062, end: 21319589 }, { filename: "/surge-data/patches_factory/Sequences/Noise Seq.fxp", start: 21319589, end: 21343472 }, { filename: "/surge-data/patches_factory/Sequences/Octave Arp.fxp", start: 21343472, end: 21367577 }, { filename: "/surge-data/patches_factory/Sequences/One Key Wonder.fxp", start: 21367577, end: 21393935 }, { filename: "/surge-data/patches_factory/Sequences/Phase 1.fxp", start: 21393935, end: 21426332 }, { filename: "/surge-data/patches_factory/Sequences/Phase 2.fxp", start: 21426332, end: 21458586 }, { filename: "/surge-data/patches_factory/Sequences/Retrig Me.fxp", start: 21458586, end: 21486697 }, { filename: "/surge-data/patches_factory/Sequences/Ripping Sequence.fxp", start: 21486697, end: 21518571 }, { filename: "/surge-data/patches_factory/Sequences/S&H Classic.fxp", start: 21518571, end: 21542238 }, { filename: "/surge-data/patches_factory/Sequences/Seq 1234.fxp", start: 21542238, end: 21566934 }, { filename: "/surge-data/patches_factory/Sequences/Sine Sequencer 1.fxp", start: 21566934, end: 21600994 }, { filename: "/surge-data/patches_factory/Sequences/Step Phaser.fxp", start: 21600994, end: 21625739 }, { filename: "/surge-data/patches_factory/Sequences/Sync Accident.fxp", start: 21625739, end: 21649814 }, { filename: "/surge-data/patches_factory/Sequences/Sync Arp.fxp", start: 21649814, end: 21674289 }, { filename: "/surge-data/patches_factory/Sequences/Table Seq.fxp", start: 21674289, end: 21732475 }, { filename: "/surge-data/patches_factory/Sequences/Tyskland.fxp", start: 21732475, end: 21772818 }, { filename: "/surge-data/patches_factory/Sequences/Wabbit MW.fxp", start: 21772818, end: 21804190 }, { filename: "/surge-data/patches_factory/Sequences/Wavesequence 01.fxp", start: 21804190, end: 21844265 }, { filename: "/surge-data/patches_factory/Sequences/When Good Combs Go Bad.fxp", start: 21844265, end: 21868832 }, { filename: "/surge-data/patches_factory/Splits/Bass+Drums.fxp", start: 21868832, end: 21901320 }, { filename: "/surge-data/patches_factory/Splits/Future Split.fxp", start: 21901320, end: 21933200 }, { filename: "/surge-data/patches_factory/Splits/Game On 4 MW Split.fxp", start: 21933200, end: 21958929 }, { filename: "/surge-data/patches_factory/Splits/Sine Sequencer 2.fxp", start: 21958929, end: 22057704 }, { filename: "/surge-data/patches_factory/Splits/Split Personality.fxp", start: 22057704, end: 22092442 }, { filename: "/surge-data/patches_factory/Templates/Audio In Left Osc 1 + Right Osc 2.fxp", start: 22092442, end: 22122670 }, { filename: "/surge-data/patches_factory/Templates/Audio In Left Scene A + Right Scene B.fxp", start: 22122670, end: 22152881 }, { filename: "/surge-data/patches_factory/Templates/Audio In Mono Osc 1.fxp", start: 22152881, end: 22183074 }, { filename: "/surge-data/patches_factory/Templates/Audio In Stereo Osc 1.fxp", start: 22183074, end: 22213267 }, { filename: "/surge-data/patches_factory/Templates/Init Duophonic.fxp", start: 22213267, end: 22248362 }, { filename: "/surge-data/patches_factory/Templates/Init Env Per Osc.fxp", start: 22248362, end: 22280549 }, { filename: "/surge-data/patches_factory/Templates/Init Experimental.fxp", start: 22280549, end: 22443795 }, { filename: "/surge-data/patches_factory/Templates/Init FM2.fxp", start: 22443795, end: 22475246 }, { filename: "/surge-data/patches_factory/Templates/Init Karplus-Strong.fxp", start: 22475246, end: 22505613 }, { filename: "/surge-data/patches_factory/Templates/Init Modern.fxp", start: 22505613, end: 22537055 }, { filename: "/surge-data/patches_factory/Templates/Init Paraphonic.fxp", start: 22537055, end: 22568835 }, { filename: "/surge-data/patches_factory/Templates/Init Saw.fxp", start: 22568835, end: 22600178 }, { filename: "/surge-data/patches_factory/Templates/Init Sine.fxp", start: 22600178, end: 22631716 }, { filename: "/surge-data/patches_factory/Templates/Init Square.fxp", start: 22631716, end: 22663140 }, { filename: "/surge-data/patches_factory/Templates/Init Wavetable.fxp", start: 22663140, end: 23088731 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/01 A Simple Formula.fxp", start: 23088731, end: 23124006 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/02 Interacting With LFO Parameters.fxp", start: 23124006, end: 23158336 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/03 The Init Function And State.fxp", start: 23158336, end: 23193648 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/04 Vector Valued Formulae.fxp", start: 23193648, end: 23229450 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/05 The Envelope And Its Parameters.fxp", start: 23229450, end: 23264618 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/06 Macros And Voice Parameters.fxp", start: 23264618, end: 23298188 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/07 The Prelude.fxp", start: 23298188, end: 23332922 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/08 Quis Modulatiet Ipsos Modulates.fxp", start: 23332922, end: 23368392 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/09 Example - Crossfading Oscillators.fxp", start: 23368392, end: 23405206 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/10 Example - Both Time And Space.fxp", start: 23405206, end: 23445189 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/11 Example - Reich - Piano Phase.fxp", start: 23445189, end: 23480641 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/12 A Slew Limiter.fxp", start: 23480641, end: 23514482 }, { filename: "/surge-data/patches_factory/Tutorials/Formula Modulator/13 Duophony.fxp", start: 23514482, end: 23651285 }, { filename: "/surge-data/patches_factory/Vocoder/Noise.fxp", start: 23651285, end: 23683616 }, { filename: "/surge-data/patches_factory/Vocoder/Pop.fxp", start: 23683616, end: 23708563 }, { filename: "/surge-data/patches_factory/Vocoder/Solo.fxp", start: 23708563, end: 23740893 }, { filename: "/surge-data/patches_factory/Winds/Clarinet.fxp", start: 23740893, end: 23764896 }, { filename: "/surge-data/patches_factory/Winds/Cyber Flute.fxp", start: 23764896, end: 23796504 }, { filename: "/surge-data/patches_factory/Winds/Dreamy Flute.fxp", start: 23796504, end: 23836470 }, { filename: "/surge-data/patches_factory/Winds/Fake Ethno.fxp", start: 23836470, end: 23867497 }, { filename: "/surge-data/patches_factory/Winds/Flute 1.fxp", start: 23867497, end: 23893677 }, { filename: "/surge-data/patches_factory/Winds/Flute 2.fxp", start: 23893677, end: 23926652 }, { filename: "/surge-data/patches_factory/Winds/Low.fxp", start: 23926652, end: 23966568 }, { filename: "/surge-data/patches_factory/Winds/Tragic Winds.fxp", start: 23966568, end: 23991087 }, { filename: "/surge-data/wavetables/Basic/Sine HQ.wav", start: 23991087, end: 24056775 }, { filename: "/surge-data/wavetables/Basic/Sine Octaves HQ.wav", start: 24056775, end: 24081503 }, { filename: "/surge-data/wavetables/Basic/Sine Octaves.wt", start: 24081503, end: 24083051 }, { filename: "/surge-data/wavetables/Basic/Sine To Sawtooth HQ.wav", start: 24083051, end: 25131779 }, { filename: "/surge-data/wavetables/Basic/Sine To Sawtooth.wt", start: 25131779, end: 25147919 }, { filename: "/surge-data/wavetables/Basic/Sine To Square HQ.wav", start: 25147919, end: 25672359 }, { filename: "/surge-data/wavetables/Basic/Sine To Square.wt", start: 25672359, end: 25680307 }, { filename: "/surge-data/wavetables/Basic/Sine.wt", start: 25680307, end: 25682367 }, { filename: "/surge-data/wavetables/Basic/Tri-Saw HQ.wav", start: 25682367, end: 26731095 }, { filename: "/surge-data/wavetables/Basic/Tri-Saw.wt", start: 26731095, end: 26739299 }, { filename: "/surge-data/wavetables/Basic/Triangle HQ.wav", start: 26739299, end: 26747643 }, { filename: "/surge-data/wavetables/Basic/Triangle NES.wav", start: 26747643, end: 26747767 }, { filename: "/surge-data/wavetables/Basic/Triangle.wt", start: 26747767, end: 26780547 }, { filename: "/surge-data/wavetables/Generated/Circle.wt", start: 26780547, end: 26813327 }, { filename: "/surge-data/wavetables/Generated/Cosine Inverse Power.wt", start: 26813327, end: 26821531 }, { filename: "/surge-data/wavetables/Generated/Cosine Octaves.wt", start: 26821531, end: 26823335 }, { filename: "/surge-data/wavetables/Generated/Cosine.wt", start: 26823335, end: 26839731 }, { filename: "/surge-data/wavetables/Generated/Emphasis.wt", start: 26839731, end: 26970815 }, { filename: "/surge-data/wavetables/Generated/Flangy.wt", start: 26970815, end: 26987211 }, { filename: "/surge-data/wavetables/Generated/Formants.wt", start: 26987211, end: 26995415 }, { filename: "/surge-data/wavetables/Generated/Impulse.wt", start: 26995415, end: 26997475 }, { filename: "/surge-data/wavetables/Generated/Multi Bandpass Sweep.wt", start: 26997475, end: 27013871 }, { filename: "/surge-data/wavetables/Generated/Noise.wt", start: 27013871, end: 27015931 }, { filename: "/surge-data/wavetables/Generated/PM Comp.wt", start: 27015931, end: 27024135 }, { filename: "/surge-data/wavetables/Generated/PM Freq.wt", start: 27024135, end: 27032339 }, { filename: "/surge-data/wavetables/Generated/PM16x.wt", start: 27032339, end: 27040543 }, { filename: "/surge-data/wavetables/Generated/PWM.wt", start: 27040543, end: 27056939 }, { filename: "/surge-data/wavetables/Generated/Phasey 1.wt", start: 27056939, end: 27089719 }, { filename: "/surge-data/wavetables/Generated/Phasey 2.wt", start: 27089719, end: 27155267 }, { filename: "/surge-data/wavetables/Generated/Primes.wt", start: 27155267, end: 27220815 }, { filename: "/surge-data/wavetables/Generated/Pulse Synced 25%.wt", start: 27220815, end: 27253595 }, { filename: "/surge-data/wavetables/Generated/Pulse Synced 50%.wt", start: 27253595, end: 27286375 }, { filename: "/surge-data/wavetables/Generated/Pulse Windowed.wt", start: 27286375, end: 27288435 }, { filename: "/surge-data/wavetables/Generated/Ripple.wt", start: 27288435, end: 27353983 }, { filename: "/surge-data/wavetables/Generated/Saw ATC.wav", start: 27353983, end: 27366457 }, { filename: "/surge-data/wavetables/Generated/Saw Asymmetric.wt", start: 27366457, end: 27399237 }, { filename: "/surge-data/wavetables/Generated/Saw CS-80.wt", start: 27399237, end: 27402833 }, { filename: "/surge-data/wavetables/Generated/Saw Detuned.wt", start: 27402833, end: 27411037 }, { filename: "/surge-data/wavetables/Generated/Saw Havoc.wt", start: 27411037, end: 27427433 }, { filename: "/surge-data/wavetables/Generated/Saw Primary.wt", start: 27427433, end: 27492981 }, { filename: "/surge-data/wavetables/Generated/Saw Sync.wt", start: 27492981, end: 27509377 }, { filename: "/surge-data/wavetables/Generated/Sawtooth Reso.wt", start: 27509377, end: 27574925 }, { filename: "/surge-data/wavetables/Generated/Sawtooth Window.wt", start: 27574925, end: 27579033 }, { filename: "/surge-data/wavetables/Generated/Several Formants.wt", start: 27579033, end: 27586981 }, { filename: "/surge-data/wavetables/Generated/Sine FB.wt", start: 27586981, end: 27595185 }, { filename: "/surge-data/wavetables/Generated/Sine FM 2x HQ.wt", start: 27595185, end: 27611581 }, { filename: "/surge-data/wavetables/Generated/Sine FM 2x.wt", start: 27611581, end: 27613641 }, { filename: "/surge-data/wavetables/Generated/Sine FM 3x HQ.wt", start: 27613641, end: 27630037 }, { filename: "/surge-data/wavetables/Generated/Sine FM 3x.wt", start: 27630037, end: 27632097 }, { filename: "/surge-data/wavetables/Generated/Sine Half HQ.wt", start: 27632097, end: 27648493 }, { filename: "/surge-data/wavetables/Generated/Sine Half.wt", start: 27648493, end: 27650553 }, { filename: "/surge-data/wavetables/Generated/Sine Inverse Power HQ.wt", start: 27650553, end: 27683333 }, { filename: "/surge-data/wavetables/Generated/Sine Inverse Power.wt", start: 27683333, end: 27691537 }, { filename: "/surge-data/wavetables/Generated/Sine One Harmonic.wt", start: 27691537, end: 27699741 }, { filename: "/surge-data/wavetables/Generated/Sine PD HQ.wt", start: 27699741, end: 27732521 }, { filename: "/surge-data/wavetables/Generated/Sine PD.wt", start: 27732521, end: 27736629 }, { filename: "/surge-data/wavetables/Generated/Sine Power HQ.wt", start: 27736629, end: 27753025 }, { filename: "/surge-data/wavetables/Generated/Sine Power.wt", start: 27753025, end: 27755085 }, { filename: "/surge-data/wavetables/Generated/Sine Quantitized 1.wt", start: 27755085, end: 27763289 }, { filename: "/surge-data/wavetables/Generated/Sine Quantitized 2.wt", start: 27763289, end: 27765349 }, { filename: "/surge-data/wavetables/Generated/Sine Quantitized 3.wt", start: 27765349, end: 27767409 }, { filename: "/surge-data/wavetables/Generated/Sine Sync Windowed.wt", start: 27767409, end: 27771517 }, { filename: "/surge-data/wavetables/Generated/Sine Two Harmonics.wt", start: 27771517, end: 27775625 }, { filename: "/surge-data/wavetables/Generated/Sine Windowed FM.wt", start: 27775625, end: 27841173 }, { filename: "/surge-data/wavetables/Generated/Sine Windowed HQ.wt", start: 27841173, end: 27857569 }, { filename: "/surge-data/wavetables/Generated/Sine Windowed Octaves.wt", start: 27857569, end: 27876013 }, { filename: "/surge-data/wavetables/Generated/Sine Windowed Primes.wt", start: 27876013, end: 27908793 }, { filename: "/surge-data/wavetables/Generated/Sine Windowed.wt", start: 27908793, end: 27910853 }, { filename: "/surge-data/wavetables/Generated/Square ATC.wav", start: 27910853, end: 27917183 }, { filename: "/surge-data/wavetables/Generated/Square Windowed HQ.wt", start: 27917183, end: 27933579 }, { filename: "/surge-data/wavetables/Generated/Square Windowed.wt", start: 27933579, end: 27935639 }, { filename: "/surge-data/wavetables/Generated/Sweepy.wt", start: 27935639, end: 28001187 }, { filename: "/surge-data/wavetables/Generated/Triangle Primary.wt", start: 28001187, end: 28066735 }, { filename: "/surge-data/wavetables/Generated/Triangle Sine Shape.wt", start: 28066735, end: 28132283 }, { filename: "/surge-data/wavetables/Oneshot/Blip 1.wt", start: 28132283, end: 28197831 }, { filename: "/surge-data/wavetables/Oneshot/Blip 2.wt", start: 28197831, end: 28263379 }, { filename: "/surge-data/wavetables/Oneshot/Blip 3.wt", start: 28263379, end: 28328927 }, { filename: "/surge-data/wavetables/Oneshot/Pulse.wt", start: 28328927, end: 28333035 }, { filename: "/surge-data/wavetables/Rhythmic/Bata.wt", start: 28333035, end: 28335095 }, { filename: "/surge-data/wavetables/Rhythmic/Bells.wt", start: 28335095, end: 28393475 }, { filename: "/surge-data/wavetables/Rhythmic/Bloop.wt", start: 28393475, end: 28452111 }, { filename: "/surge-data/wavetables/Rhythmic/Computer 1.wt", start: 28452111, end: 28517659 }, { filename: "/surge-data/wavetables/Rhythmic/Computer 2.wt", start: 28517659, end: 28583207 }, { filename: "/surge-data/wavetables/Rhythmic/Computer 3.wt", start: 28583207, end: 28648755 }, { filename: "/surge-data/wavetables/Rhythmic/Drumbeat 1.wt", start: 28648755, end: 28665663 }, { filename: "/surge-data/wavetables/Rhythmic/Drumbeat 2.wt", start: 28665663, end: 28682571 }, { filename: "/surge-data/wavetables/Rhythmic/Laser.wt", start: 28682571, end: 28688727 }, { filename: "/surge-data/wavetables/Rhythmic/Rim.wt", start: 28688727, end: 28696931 }, { filename: "/surge-data/wavetables/Rhythmic/Scrape.wt", start: 28696931, end: 28713327 }, { filename: "/surge-data/wavetables/Rhythmic/Sparkly 1.wt", start: 28713327, end: 28746107 }, { filename: "/surge-data/wavetables/Rhythmic/Sparkly 2.wt", start: 28746107, end: 28811655 }, { filename: "/surge-data/wavetables/Rhythmic/Sparkly 3.wt", start: 28811655, end: 28877203 }, { filename: "/surge-data/wavetables/Rhythmic/Sprinkles 1.wt", start: 28877203, end: 28942751 }, { filename: "/surge-data/wavetables/Rhythmic/Sprinkles 2.wt", start: 28942751, end: 29008299 }, { filename: "/surge-data/wavetables/Rhythmic/Wool Bow.wt", start: 29008299, end: 29012407 }, { filename: "/surge-data/wavetables/Sampled/Banjo 1.wt", start: 29012407, end: 29016259 }, { filename: "/surge-data/wavetables/Sampled/Banjo 2.wt", start: 29016259, end: 29020367 }, { filename: "/surge-data/wavetables/Sampled/Cello.wt", start: 29020367, end: 29031899 }, { filename: "/surge-data/wavetables/Sampled/Choir Formant.wt", start: 29031899, end: 29056743 }, { filename: "/surge-data/wavetables/Sampled/Cluster.wt", start: 29056743, end: 29107699 }, { filename: "/surge-data/wavetables/Sampled/Digi Organ 1.wt", start: 29107699, end: 29108095 }, { filename: "/surge-data/wavetables/Sampled/Digi Organ 2.wt", start: 29108095, end: 29112203 }, { filename: "/surge-data/wavetables/Sampled/Glissy.wt", start: 29112203, end: 29177751 }, { filename: "/surge-data/wavetables/Sampled/Guitar Acoustic 1.wt", start: 29177751, end: 29185955 }, { filename: "/surge-data/wavetables/Sampled/Guitar Acoustic 2.wt", start: 29185955, end: 29189551 }, { filename: "/surge-data/wavetables/Sampled/Guitar Electric 1.wt", start: 29189551, end: 29201851 }, { filename: "/surge-data/wavetables/Sampled/Guitar Electric 2.wt", start: 29201851, end: 29209031 }, { filename: "/surge-data/wavetables/Sampled/Guitar High.wt", start: 29209031, end: 29277395 }, { filename: "/surge-data/wavetables/Sampled/Guitar Mid.wt", start: 29277395, end: 29383903 }, { filename: "/surge-data/wavetables/Sampled/Guitar Steel.wt", start: 29383903, end: 29388011 }, { filename: "/surge-data/wavetables/Sampled/Guitar.wt", start: 29388011, end: 29391351 }, { filename: "/surge-data/wavetables/Sampled/Harp 1.wt", start: 29391351, end: 29395459 }, { filename: "/surge-data/wavetables/Sampled/Harp 2.wt", start: 29395459, end: 29398543 }, { filename: "/surge-data/wavetables/Sampled/Harpsi.wav", start: 29398543, end: 29403775 }, { filename: "/surge-data/wavetables/Sampled/Koto 1.wt", start: 29403775, end: 29407883 }, { filename: "/surge-data/wavetables/Sampled/Koto 2.wt", start: 29407883, end: 29410455 }, { filename: "/surge-data/wavetables/Sampled/Koto 3.wt", start: 29410455, end: 29412643 }, { filename: "/surge-data/wavetables/Sampled/Mallets 1.wt", start: 29412643, end: 29418799 }, { filename: "/surge-data/wavetables/Sampled/Mallets 2.wt", start: 29418799, end: 29423931 }, { filename: "/surge-data/wavetables/Sampled/Mod Perc.wt", start: 29423931, end: 29428551 }, { filename: "/surge-data/wavetables/Sampled/Music Box 1.wt", start: 29428551, end: 29432659 }, { filename: "/surge-data/wavetables/Sampled/Music Box 2.wt", start: 29432659, end: 29440863 }, { filename: "/surge-data/wavetables/Sampled/Mystic.wt", start: 29440863, end: 29447275 }, { filename: "/surge-data/wavetables/Sampled/New Bell.wt", start: 29447275, end: 29450615 }, { filename: "/surge-data/wavetables/Sampled/Piano 1.wt", start: 29450615, end: 29458819 }, { filename: "/surge-data/wavetables/Sampled/Piano 2.wt", start: 29458819, end: 29466511 }, { filename: "/surge-data/wavetables/Sampled/Piano Dark.wt", start: 29466511, end: 29491099 }, { filename: "/surge-data/wavetables/Sampled/Piano Low.wt", start: 29491099, end: 29542311 }, { filename: "/surge-data/wavetables/Sampled/Pizz 1.wt", start: 29542311, end: 29550515 }, { filename: "/surge-data/wavetables/Sampled/Pizz 2.wt", start: 29550515, end: 29561023 }, { filename: "/surge-data/wavetables/Sampled/Vocal Ah 1.wt", start: 29561023, end: 29563085 }, { filename: "/surge-data/wavetables/Sampled/Vocal Ah 2.wt", start: 29563085, end: 29565145 }, { filename: "/surge-data/wavetables/Sampled/Vocal Choir 1.wt", start: 29565145, end: 29569381 }, { filename: "/surge-data/wavetables/Sampled/Vocal Choir 2.wt", start: 29569381, end: 29620337 }, { filename: "/surge-data/wavetables/Sampled/Vocal O Formant 1.wt", start: 29620337, end: 29627773 }, { filename: "/surge-data/wavetables/Sampled/Vocal O Formant 2.wt", start: 29627773, end: 29640329 }, { filename: "/surge-data/wavetables/Sampled/Vocal O.wt", start: 29640329, end: 29642389 }, { filename: "/surge-data/wavetables/Sampled/Wonky.wt", start: 29642389, end: 29662113 }, { filename: "/surge-data/wavetables/Scripted/Additive/Hard Sync Saw HQ.wtscript", start: 29662113, end: 29663432 }, { filename: "/surge-data/wavetables/Scripted/Additive/Hard Sync Saw.wtscript", start: 29663432, end: 29664747 }, { filename: "/surge-data/wavetables/Scripted/Additive/Sine to Saw.wtscript", start: 29664747, end: 29665410 }, { filename: "/surge-data/wavetables/Scripted/Additive/Sine to Square.wtscript", start: 29665410, end: 29666197 }, { filename: "/surge-data/wavetables/Scripted/Additive/Sine to Triangle.wtscript", start: 29666197, end: 29667031 }, { filename: "/surge-data/wavetables/Scripted/Additive/Square PWM HQ.wtscript", start: 29667031, end: 29668170 }, { filename: "/surge-data/wavetables/Scripted/Additive/Square PWM.wtscript", start: 29668170, end: 29669305 }, { filename: "/surge-data/wavetables/Scripted/Additive/Square to Saw HQ.wtscript", start: 29669305, end: 29670580 }, { filename: "/surge-data/wavetables/Scripted/Additive/Square to Saw.wtscript", start: 29670580, end: 29671851 }, { filename: "/surge-data/wavetables/Scripted/Additive/Triangle to Saw HQ.wtscript", start: 29671851, end: 29673158 }, { filename: "/surge-data/wavetables/Scripted/Additive/Triangle to Saw.wtscript", start: 29673158, end: 29674461 }, { filename: "/surge-data/wavetables/Scripted/Additive/Triangle to Square HQ.wtscript", start: 29674461, end: 29675832 }, { filename: "/surge-data/wavetables/Scripted/Additive/Triangle to Square.wtscript", start: 29675832, end: 29677199 }, { filename: "/surge-data/wavetables/WT fileformat.txt", start: 29677199, end: 29678170 }, { filename: "/surge-data/wavetables/Waldorf/B3Waves.wt", start: 29678170, end: 29693542 }, { filename: "/surge-data/wavetables/Waldorf/BELLTR.wt", start: 29693542, end: 29708914 }, { filename: "/surge-data/wavetables/Waldorf/BELTREE2.wt", start: 29708914, end: 29724286 }, { filename: "/surge-data/wavetables/Waldorf/Beat.wt", start: 29724286, end: 29739658 }, { filename: "/surge-data/wavetables/Waldorf/CARDBORD.wt", start: 29739658, end: 29755798 }, { filename: "/surge-data/wavetables/Waldorf/CELLIH1.wt", start: 29755798, end: 29772194 }, { filename: "/surge-data/wavetables/Waldorf/CELLIPG.wt", start: 29772194, end: 29788078 }, { filename: "/surge-data/wavetables/Waldorf/CELO.wt", start: 29788078, end: 29803450 }, { filename: "/surge-data/wavetables/Waldorf/Chaosweep.wt", start: 29803450, end: 29818822 }, { filename: "/surge-data/wavetables/Waldorf/Chorus 2.wt", start: 29818822, end: 29834194 }, { filename: "/surge-data/wavetables/Waldorf/DIGDU.wt", start: 29834194, end: 29849566 }, { filename: "/surge-data/wavetables/Waldorf/DRAIN.wt", start: 29849566, end: 29864938 }, { filename: "/surge-data/wavetables/Waldorf/DXBASS.wt", start: 29864938, end: 29881078 }, { filename: "/surge-data/wavetables/Waldorf/Diff. MKs.wt", start: 29881078, end: 29897474 }, { filename: "/surge-data/wavetables/Waldorf/ELECTRIC.wt", start: 29897474, end: 29912846 }, { filename: "/surge-data/wavetables/Waldorf/FMBell WM.wt", start: 29912846, end: 29928218 }, { filename: "/surge-data/wavetables/Waldorf/FMGlock.wt", start: 29928218, end: 29943590 }, { filename: "/surge-data/wavetables/Waldorf/FMP.wt", start: 29943590, end: 29958962 }, { filename: "/surge-data/wavetables/Waldorf/FMT Pulse.wt", start: 29958962, end: 29974334 }, { filename: "/surge-data/wavetables/Waldorf/FORMsaw2.wt", start: 29974334, end: 29989706 }, { filename: "/surge-data/wavetables/Waldorf/Fmt Saw 3.wt", start: 29989706, end: 30005078 }, { filename: "/surge-data/wavetables/Waldorf/Hype    P.wt", start: 30005078, end: 30021218 }, { filename: "/surge-data/wavetables/Waldorf/JSMITH.wt", start: 30021218, end: 30037358 }, { filename: "/surge-data/wavetables/Waldorf/Jamming.wt", start: 30037358, end: 30052730 }, { filename: "/surge-data/wavetables/Waldorf/KlingKlan.wt", start: 30052730, end: 30068102 }, { filename: "/surge-data/wavetables/Waldorf/MW E-Pian.wt", start: 30068102, end: 30083474 }, { filename: "/surge-data/wavetables/Waldorf/Male AhPG.wt", start: 30083474, end: 30098846 }, { filename: "/surge-data/wavetables/Waldorf/Ord. FM.wt", start: 30098846, end: 30114218 }, { filename: "/surge-data/wavetables/Waldorf/Organs.wt", start: 30114218, end: 30129590 }, { filename: "/surge-data/wavetables/Waldorf/PrfctPWM.wt", start: 30129590, end: 30144962 }, { filename: "/surge-data/wavetables/Waldorf/RACHEL.wt", start: 30144962, end: 30160334 }, { filename: "/surge-data/wavetables/Waldorf/SLAPE2.wt", start: 30160334, end: 30176474 }, { filename: "/surge-data/wavetables/Waldorf/STRHMX.wt", start: 30176474, end: 30192614 }, { filename: "/surge-data/wavetables/Waldorf/Saw Arp.wt", start: 30192614, end: 30207986 }, { filename: "/surge-data/wavetables/Waldorf/SawOctave.wt", start: 30207986, end: 30223358 }, { filename: "/surge-data/wavetables/Waldorf/SoftSync.wt", start: 30223358, end: 30238730 }, { filename: "/surge-data/wavetables/Waldorf/SomeOrgan.wt", start: 30238730, end: 30255126 }, { filename: "/surge-data/wavetables/Waldorf/StringHit.wt", start: 30255126, end: 30270498 }, { filename: "/surge-data/wavetables/Waldorf/TS.wt", start: 30270498, end: 30285870 }, { filename: "/surge-data/wavetables/Waldorf/TSITAR3.wt", start: 30285870, end: 30302266 }, { filename: "/surge-data/wavetables/Waldorf/Tubular.wt", start: 30302266, end: 30317638 }, { filename: "/surge-data/wavetables/Waldorf/VeryHi WM.wt", start: 30317638, end: 30333010 }, { filename: "/surge-data/wavetables/Waldorf/ViceVersa.wt", start: 30333010, end: 30348382 }, { filename: "/surge-data/wavetables/Waldorf/WATER4.wt", start: 30348382, end: 30363754 }, { filename: "/surge-data/wavetables/Waldorf/WETFONE.wt", start: 30363754, end: 30379894 }, { filename: "/surge-data/wavetables/Waldorf/microwave1.wt", start: 30379894, end: 30395522 }, { filename: "/surge-data/wavetables/Waldorf/microwave4.wt", start: 30395522, end: 30411150 }, { filename: "/surge-data/wavetables/Waldorf/mw1.wt", start: 30411150, end: 30426522 }, { filename: "/surge-data/wavetables/Waldorf/sine swee.wt", start: 30426522, end: 30442150 }, { filename: "/surge-data/wavetables/Waldorf/vs1.wt", start: 30442150, end: 30457778 }, { filename: "/surge-data/wavetables/Waldorf/vs2.wt", start: 30457778, end: 30473406 }], remote_package_size: 30473406 });
+  })();
+  if (typeof ENVIRONMENT_IS_WASM_WORKER != "undefined" && ENVIRONMENT_IS_WASM_WORKER || typeof ENVIRONMENT_IS_PTHREAD != "undefined" && ENVIRONMENT_IS_PTHREAD || typeof ENVIRONMENT_IS_AUDIO_WORKLET != "undefined" && ENVIRONMENT_IS_AUDIO_WORKLET) Module["preRun"] = [];
+  var necessaryPreJSTasks = Module["preRun"].slice();
+  if (!Module["preRun"]) throw "Module.preRun should exist because file support used it; did a pre-js delete it?";
+  necessaryPreJSTasks.forEach(function(task) {
+    if (Module["preRun"].indexOf(task) < 0) throw "All preRun tasks that exist before user pre-js code should remain after; did you replace Module or modify Module.preRun?";
+  });
   var arguments_ = [];
   var thisProgram = "./this.program";
   var quit_ = function quit_2(status, toThrow) {
@@ -364,29 +603,29 @@ async function SurgeModule(moduleArg = {}) {
         };
       }
       readAsync = (function() {
-        var _ref = _asyncToGenerator(_regenerator().m(function _callee(url) {
+        var _ref = _asyncToGenerator(_regenerator().m(function _callee5(url) {
           var response;
-          return _regenerator().w(function(_context) {
-            while (1) switch (_context.n) {
+          return _regenerator().w(function(_context5) {
+            while (1) switch (_context5.n) {
               case 0:
                 assert(!isFileURI(url), "readAsync does not work with file:// URLs");
-                _context.n = 1;
+                _context5.n = 1;
                 return fetch(url, { credentials: "same-origin" });
               case 1:
-                response = _context.v;
+                response = _context5.v;
                 if (!response.ok) {
-                  _context.n = 2;
+                  _context5.n = 2;
                   break;
                 }
-                return _context.a(2, response.arrayBuffer());
+                return _context5.a(2, response.arrayBuffer());
               case 2:
                 throw new Error(response.status + " : " + response.url);
               case 3:
-                return _context.a(2);
+                return _context5.a(2);
             }
-          }, _callee);
+          }, _callee5);
         }));
-        return function readAsync2(_x) {
+        return function readAsync2(_x6) {
           return _ref.apply(this, arguments);
         };
       })();
@@ -626,98 +865,98 @@ async function SurgeModule(moduleArg = {}) {
     }
     throw "both async and sync fetching of the wasm failed";
   }
-  function getWasmBinary(_x2) {
+  function getWasmBinary(_x7) {
     return _getWasmBinary.apply(this, arguments);
   }
   function _getWasmBinary() {
-    _getWasmBinary = _asyncToGenerator(_regenerator().m(function _callee5(binaryFile) {
-      var response, _t2;
-      return _regenerator().w(function(_context5) {
-        while (1) switch (_context5.p = _context5.n) {
+    _getWasmBinary = _asyncToGenerator(_regenerator().m(function _callee9(binaryFile) {
+      var response, _t3;
+      return _regenerator().w(function(_context9) {
+        while (1) switch (_context9.p = _context9.n) {
           case 0:
             if (wasmBinary) {
-              _context5.n = 4;
+              _context9.n = 4;
               break;
             }
-            _context5.p = 1;
-            _context5.n = 2;
+            _context9.p = 1;
+            _context9.n = 2;
             return readAsync(binaryFile);
           case 2:
-            response = _context5.v;
-            return _context5.a(2, new Uint8Array(response));
+            response = _context9.v;
+            return _context9.a(2, new Uint8Array(response));
           case 3:
-            _context5.p = 3;
-            _t2 = _context5.v;
+            _context9.p = 3;
+            _t3 = _context9.v;
           case 4:
-            return _context5.a(2, getBinarySync(binaryFile));
+            return _context9.a(2, getBinarySync(binaryFile));
         }
-      }, _callee5, null, [[1, 3]]);
+      }, _callee9, null, [[1, 3]]);
     }));
     return _getWasmBinary.apply(this, arguments);
   }
-  function instantiateArrayBuffer(_x3, _x4) {
+  function instantiateArrayBuffer(_x8, _x9) {
     return _instantiateArrayBuffer.apply(this, arguments);
   }
   function _instantiateArrayBuffer() {
-    _instantiateArrayBuffer = _asyncToGenerator(_regenerator().m(function _callee6(binaryFile, imports) {
-      var binary, instance, _t3;
-      return _regenerator().w(function(_context6) {
-        while (1) switch (_context6.p = _context6.n) {
+    _instantiateArrayBuffer = _asyncToGenerator(_regenerator().m(function _callee0(binaryFile, imports) {
+      var binary, instance, _t4;
+      return _regenerator().w(function(_context0) {
+        while (1) switch (_context0.p = _context0.n) {
           case 0:
-            _context6.p = 0;
-            _context6.n = 1;
+            _context0.p = 0;
+            _context0.n = 1;
             return getWasmBinary(binaryFile);
           case 1:
-            binary = _context6.v;
-            _context6.n = 2;
+            binary = _context0.v;
+            _context0.n = 2;
             return WebAssembly.instantiate(binary, imports);
           case 2:
-            instance = _context6.v;
-            return _context6.a(2, instance);
+            instance = _context0.v;
+            return _context0.a(2, instance);
           case 3:
-            _context6.p = 3;
-            _t3 = _context6.v;
-            err("failed to asynchronously prepare wasm: ".concat(_t3));
+            _context0.p = 3;
+            _t4 = _context0.v;
+            err("failed to asynchronously prepare wasm: ".concat(_t4));
             if (isFileURI(binaryFile)) {
               err("warning: Loading from a file URI (".concat(binaryFile, ") is not supported in most browsers. See https://emscripten.org/docs/getting_started/FAQ.html#how-do-i-run-a-local-webserver-for-testing-why-does-my-program-stall-in-downloading-or-preparing"));
             }
-            abort(_t3);
+            abort(_t4);
           case 4:
-            return _context6.a(2);
+            return _context0.a(2);
         }
-      }, _callee6, null, [[0, 3]]);
+      }, _callee0, null, [[0, 3]]);
     }));
     return _instantiateArrayBuffer.apply(this, arguments);
   }
-  function instantiateAsync(_x5, _x6, _x7) {
+  function instantiateAsync(_x0, _x1, _x10) {
     return _instantiateAsync.apply(this, arguments);
   }
   function _instantiateAsync() {
-    _instantiateAsync = _asyncToGenerator(_regenerator().m(function _callee7(binary, binaryFile, imports) {
-      var response, instantiationResult, _t4;
-      return _regenerator().w(function(_context7) {
-        while (1) switch (_context7.p = _context7.n) {
+    _instantiateAsync = _asyncToGenerator(_regenerator().m(function _callee1(binary, binaryFile, imports) {
+      var response, instantiationResult, _t5;
+      return _regenerator().w(function(_context1) {
+        while (1) switch (_context1.p = _context1.n) {
           case 0:
             if (!(!binary && WebAssembly.instantiateStreaming)) {
-              _context7.n = 4;
+              _context1.n = 4;
               break;
             }
-            _context7.p = 1;
+            _context1.p = 1;
             response = fetch(binaryFile, { credentials: "same-origin" });
-            _context7.n = 2;
+            _context1.n = 2;
             return WebAssembly.instantiateStreaming(response, imports);
           case 2:
-            instantiationResult = _context7.v;
-            return _context7.a(2, instantiationResult);
+            instantiationResult = _context1.v;
+            return _context1.a(2, instantiationResult);
           case 3:
-            _context7.p = 3;
-            _t4 = _context7.v;
-            err("wasm streaming compile failed: ".concat(_t4));
+            _context1.p = 3;
+            _t5 = _context1.v;
+            err("wasm streaming compile failed: ".concat(_t5));
             err("falling back to ArrayBuffer instantiation");
           case 4:
-            return _context7.a(2, instantiateArrayBuffer(binaryFile, imports));
+            return _context1.a(2, instantiateArrayBuffer(binaryFile, imports));
         }
-      }, _callee7, null, [[1, 3]]);
+      }, _callee1, null, [[1, 3]]);
     }));
     return _instantiateAsync.apply(this, arguments);
   }
@@ -729,10 +968,10 @@ async function SurgeModule(moduleArg = {}) {
     return _createWasm.apply(this, arguments);
   }
   function _createWasm() {
-    _createWasm = _asyncToGenerator(_regenerator().m(function _callee8() {
+    _createWasm = _asyncToGenerator(_regenerator().m(function _callee10() {
       var receiveInstance, trueModule, receiveInstantiationResult, info, result, exports;
-      return _regenerator().w(function(_context8) {
-        while (1) switch (_context8.n) {
+      return _regenerator().w(function(_context10) {
+        while (1) switch (_context10.n) {
           case 0:
             receiveInstantiationResult = function _receiveInstantiation(result2) {
               assert(Module === trueModule, "the Module object should not be replaced during async compilation - perhaps the order of HTML elements is wrong?");
@@ -748,10 +987,10 @@ async function SurgeModule(moduleArg = {}) {
             trueModule = Module;
             info = getWasmImports();
             if (!Module["instantiateWasm"]) {
-              _context8.n = 1;
+              _context10.n = 1;
               break;
             }
-            return _context8.a(2, new Promise(function(resolve, reject) {
+            return _context10.a(2, new Promise(function(resolve, reject) {
               try {
                 Module["instantiateWasm"](info, function(inst, mod) {
                   resolve(receiveInstance(inst, mod));
@@ -763,14 +1002,14 @@ async function SurgeModule(moduleArg = {}) {
             }));
           case 1:
             wasmBinaryFile !== null && wasmBinaryFile !== void 0 ? wasmBinaryFile : wasmBinaryFile = findWasmBinary();
-            _context8.n = 2;
+            _context10.n = 2;
             return instantiateAsync(wasmBinary, wasmBinaryFile, info);
           case 2:
-            result = _context8.v;
+            result = _context10.v;
             exports = receiveInstantiationResult(result);
-            return _context8.a(2, exports);
+            return _context10.a(2, exports);
         }
-      }, _callee8);
+      }, _callee10);
     }));
     return _createWasm.apply(this, arguments);
   }
@@ -964,10 +1203,10 @@ async function SurgeModule(moduleArg = {}) {
       setTempRet0(0);
       return thrown;
     }
-    var _iterator = _createForOfIteratorHelper(args), _step;
+    var _iterator3 = _createForOfIteratorHelper(args), _step3;
     try {
-      for (_iterator.s(); !(_step = _iterator.n()).done; ) {
-        var caughtType = _step.value;
+      for (_iterator3.s(); !(_step3 = _iterator3.n()).done; ) {
+        var caughtType = _step3.value;
         if (caughtType === 0 || caughtType === thrownType) {
           break;
         }
@@ -978,9 +1217,9 @@ async function SurgeModule(moduleArg = {}) {
         }
       }
     } catch (err2) {
-      _iterator.e(err2);
+      _iterator3.e(err2);
     } finally {
-      _iterator.f();
+      _iterator3.f();
     }
     setTempRet0(thrownType);
     return thrown;
@@ -1405,8 +1644,8 @@ async function SurgeModule(moduleArg = {}) {
     attr.blocks = Math.ceil(attr.size / attr.blksize);
     return attr;
   }, setattr: function setattr(node, attr) {
-    for (var _i = 0, _arr = ["mode", "atime", "mtime", "ctime"]; _i < _arr.length; _i++) {
-      var key = _arr[_i];
+    for (var _i3 = 0, _arr = ["mode", "atime", "mtime", "ctime"]; _i3 < _arr.length; _i3++) {
+      var key = _arr[_i3];
       if (attr[key] != null) {
         node[key] = attr[key];
       }
@@ -1559,21 +1798,21 @@ async function SurgeModule(moduleArg = {}) {
   };
   var ERRNO_CODES = { EPERM: 63, ENOENT: 44, ESRCH: 71, EINTR: 27, EIO: 29, ENXIO: 60, E2BIG: 1, ENOEXEC: 45, EBADF: 8, ECHILD: 12, EAGAIN: 6, EWOULDBLOCK: 6, ENOMEM: 48, EACCES: 2, EFAULT: 21, ENOTBLK: 105, EBUSY: 10, EEXIST: 20, EXDEV: 75, ENODEV: 43, ENOTDIR: 54, EISDIR: 31, EINVAL: 28, ENFILE: 41, EMFILE: 33, ENOTTY: 59, ETXTBSY: 74, EFBIG: 22, ENOSPC: 51, ESPIPE: 70, EROFS: 69, EMLINK: 34, EPIPE: 64, EDOM: 18, ERANGE: 68, ENOMSG: 49, EIDRM: 24, ECHRNG: 106, EL2NSYNC: 156, EL3HLT: 107, EL3RST: 108, ELNRNG: 109, EUNATCH: 110, ENOCSI: 111, EL2HLT: 112, EDEADLK: 16, ENOLCK: 46, EBADE: 113, EBADR: 114, EXFULL: 115, ENOANO: 104, EBADRQC: 103, EBADSLT: 102, EDEADLOCK: 16, EBFONT: 101, ENOSTR: 100, ENODATA: 116, ETIME: 117, ENOSR: 118, ENONET: 119, ENOPKG: 120, EREMOTE: 121, ENOLINK: 47, EADV: 122, ESRMNT: 123, ECOMM: 124, EPROTO: 65, EMULTIHOP: 36, EDOTDOT: 125, EBADMSG: 9, ENOTUNIQ: 126, EBADFD: 127, EREMCHG: 128, ELIBACC: 129, ELIBBAD: 130, ELIBSCN: 131, ELIBMAX: 132, ELIBEXEC: 133, ENOSYS: 52, ENOTEMPTY: 55, ENAMETOOLONG: 37, ELOOP: 32, EOPNOTSUPP: 138, EPFNOSUPPORT: 139, ECONNRESET: 15, ENOBUFS: 42, EAFNOSUPPORT: 5, EPROTOTYPE: 67, ENOTSOCK: 57, ENOPROTOOPT: 50, ESHUTDOWN: 140, ECONNREFUSED: 14, EADDRINUSE: 3, ECONNABORTED: 13, ENETUNREACH: 40, ENETDOWN: 38, ETIMEDOUT: 73, EHOSTDOWN: 142, EHOSTUNREACH: 23, EINPROGRESS: 26, EALREADY: 7, EDESTADDRREQ: 17, EMSGSIZE: 35, EPROTONOSUPPORT: 66, ESOCKTNOSUPPORT: 137, EADDRNOTAVAIL: 4, ENETRESET: 39, EISCONN: 30, ENOTCONN: 53, ETOOMANYREFS: 141, EUSERS: 136, EDQUOT: 19, ESTALE: 72, ENOTSUP: 138, ENOMEDIUM: 148, EILSEQ: 25, EOVERFLOW: 61, ECANCELED: 11, ENOTRECOVERABLE: 56, EOWNERDEAD: 62, ESTRPIPE: 135 };
   var asyncLoad = (function() {
-    var _ref2 = _asyncToGenerator(_regenerator().m(function _callee2(url) {
+    var _ref2 = _asyncToGenerator(_regenerator().m(function _callee6(url) {
       var arrayBuffer;
-      return _regenerator().w(function(_context2) {
-        while (1) switch (_context2.n) {
+      return _regenerator().w(function(_context6) {
+        while (1) switch (_context6.n) {
           case 0:
-            _context2.n = 1;
+            _context6.n = 1;
             return readAsync(url);
           case 1:
-            arrayBuffer = _context2.v;
+            arrayBuffer = _context6.v;
             assert(arrayBuffer, 'Loading data file "'.concat(url, '" failed (no arrayBuffer).'));
-            return _context2.a(2, new Uint8Array(arrayBuffer));
+            return _context6.a(2, new Uint8Array(arrayBuffer));
         }
-      }, _callee2);
+      }, _callee6);
     }));
-    return function asyncLoad2(_x8) {
+    return function asyncLoad2(_x11) {
       return _ref2.apply(this, arguments);
     };
   })();
@@ -1640,88 +1879,88 @@ async function SurgeModule(moduleArg = {}) {
   };
   var preloadPlugins = [];
   var FS_handledByPreloadPlugin = (function() {
-    var _ref3 = _asyncToGenerator(_regenerator().m(function _callee3(byteArray, fullname) {
-      var _iterator2, _step2, plugin, _t;
-      return _regenerator().w(function(_context3) {
-        while (1) switch (_context3.p = _context3.n) {
+    var _ref3 = _asyncToGenerator(_regenerator().m(function _callee7(byteArray, fullname) {
+      var _iterator4, _step4, plugin, _t2;
+      return _regenerator().w(function(_context7) {
+        while (1) switch (_context7.p = _context7.n) {
           case 0:
             if (typeof Browser != "undefined") Browser.init();
-            _iterator2 = _createForOfIteratorHelper(preloadPlugins);
-            _context3.p = 1;
-            _iterator2.s();
+            _iterator4 = _createForOfIteratorHelper(preloadPlugins);
+            _context7.p = 1;
+            _iterator4.s();
           case 2:
-            if ((_step2 = _iterator2.n()).done) {
-              _context3.n = 4;
+            if ((_step4 = _iterator4.n()).done) {
+              _context7.n = 4;
               break;
             }
-            plugin = _step2.value;
+            plugin = _step4.value;
             if (!plugin["canHandle"](fullname)) {
-              _context3.n = 3;
+              _context7.n = 3;
               break;
             }
             assert(plugin["handle"].constructor.name === "AsyncFunction", "Filesystem plugin handlers must be async functions (See #24914)");
-            return _context3.a(2, plugin["handle"](byteArray, fullname));
+            return _context7.a(2, plugin["handle"](byteArray, fullname));
           case 3:
-            _context3.n = 2;
+            _context7.n = 2;
             break;
           case 4:
-            _context3.n = 6;
+            _context7.n = 6;
             break;
           case 5:
-            _context3.p = 5;
-            _t = _context3.v;
-            _iterator2.e(_t);
+            _context7.p = 5;
+            _t2 = _context7.v;
+            _iterator4.e(_t2);
           case 6:
-            _context3.p = 6;
-            _iterator2.f();
-            return _context3.f(6);
+            _context7.p = 6;
+            _iterator4.f();
+            return _context7.f(6);
           case 7:
-            return _context3.a(2, byteArray);
+            return _context7.a(2, byteArray);
         }
-      }, _callee3, null, [[1, 5, 6, 7]]);
+      }, _callee7, null, [[1, 5, 6, 7]]);
     }));
-    return function FS_handledByPreloadPlugin2(_x9, _x0) {
+    return function FS_handledByPreloadPlugin2(_x12, _x13) {
       return _ref3.apply(this, arguments);
     };
   })();
   var FS_preloadFile = (function() {
-    var _ref4 = _asyncToGenerator(_regenerator().m(function _callee4(parent, name, url, canRead, canWrite, dontCreateFile, canOwn, preFinish) {
+    var _ref4 = _asyncToGenerator(_regenerator().m(function _callee8(parent, name, url, canRead, canWrite, dontCreateFile, canOwn, preFinish) {
       var fullname, dep, byteArray;
-      return _regenerator().w(function(_context4) {
-        while (1) switch (_context4.p = _context4.n) {
+      return _regenerator().w(function(_context8) {
+        while (1) switch (_context8.p = _context8.n) {
           case 0:
             fullname = name ? PATH_FS.resolve(PATH.join2(parent, name)) : parent;
             dep = getUniqueRunDependency("cp ".concat(fullname));
             addRunDependency(dep);
-            _context4.p = 1;
+            _context8.p = 1;
             byteArray = url;
             if (!(typeof url == "string")) {
-              _context4.n = 3;
+              _context8.n = 3;
               break;
             }
-            _context4.n = 2;
+            _context8.n = 2;
             return asyncLoad(url);
           case 2:
-            byteArray = _context4.v;
+            byteArray = _context8.v;
           case 3:
-            _context4.n = 4;
+            _context8.n = 4;
             return FS_handledByPreloadPlugin(byteArray, fullname);
           case 4:
-            byteArray = _context4.v;
+            byteArray = _context8.v;
             preFinish === null || preFinish === void 0 || preFinish();
             if (!dontCreateFile) {
               FS_createDataFile(parent, name, byteArray, canRead, canWrite, canOwn);
             }
           case 5:
-            _context4.p = 5;
+            _context8.p = 5;
             removeRunDependency(dep);
-            return _context4.f(5);
+            return _context8.f(5);
           case 6:
-            return _context4.a(2);
+            return _context8.a(2);
         }
-      }, _callee4, null, [[1, , 5, 6]]);
+      }, _callee8, null, [[1, , 5, 6]]);
     }));
-    return function FS_preloadFile2(_x1, _x10, _x11, _x12, _x13, _x14, _x15, _x16) {
+    return function FS_preloadFile2(_x14, _x15, _x16, _x17, _x18, _x19, _x20, _x21) {
       return _ref4.apply(this, arguments);
     };
   })();
@@ -2109,10 +2348,10 @@ async function SurgeModule(moduleArg = {}) {
         doCallback(null);
       }
     }
-    var _iterator3 = _createForOfIteratorHelper(mounts), _step3;
+    var _iterator5 = _createForOfIteratorHelper(mounts), _step5;
     try {
-      for (_iterator3.s(); !(_step3 = _iterator3.n()).done; ) {
-        var mount = _step3.value;
+      for (_iterator5.s(); !(_step5 = _iterator5.n()).done; ) {
+        var mount = _step5.value;
         if (mount.type.syncfs) {
           mount.type.syncfs(mount, populate, done);
         } else {
@@ -2120,9 +2359,9 @@ async function SurgeModule(moduleArg = {}) {
         }
       }
     } catch (err2) {
-      _iterator3.e(err2);
+      _iterator5.e(err2);
     } finally {
-      _iterator3.f();
+      _iterator5.f();
     }
   }, mount: function mount(type, opts, mountpoint) {
     if (typeof type == "string") {
@@ -2165,8 +2404,8 @@ async function SurgeModule(moduleArg = {}) {
     var node = lookup.node;
     var mount = node.mounted;
     var mounts = FS.getMounts(mount);
-    for (var _i2 = 0, _Object$entries = Object.entries(FS.nameTable); _i2 < _Object$entries.length; _i2++) {
-      var _Object$entries$_i = _slicedToArray(_Object$entries[_i2], 2), hash = _Object$entries$_i[0], current = _Object$entries$_i[1];
+    for (var _i4 = 0, _Object$entries = Object.entries(FS.nameTable); _i4 < _Object$entries.length; _i4++) {
+      var _Object$entries$_i = _slicedToArray(_Object$entries[_i4], 2), hash = _Object$entries$_i[0], current = _Object$entries$_i[1];
       while (current) {
         var next = current.name_next;
         if (mounts.includes(current.mount)) {
@@ -2222,10 +2461,10 @@ async function SurgeModule(moduleArg = {}) {
   }, mkdirTree: function mkdirTree(path, mode) {
     var dirs = path.split("/");
     var d = "";
-    var _iterator4 = _createForOfIteratorHelper(dirs), _step4;
+    var _iterator6 = _createForOfIteratorHelper(dirs), _step6;
     try {
-      for (_iterator4.s(); !(_step4 = _iterator4.n()).done; ) {
-        var dir = _step4.value;
+      for (_iterator6.s(); !(_step6 = _iterator6.n()).done; ) {
+        var dir = _step6.value;
         if (!dir) continue;
         if (d || PATH.isAbs(path)) d += "/";
         d += dir;
@@ -2236,9 +2475,9 @@ async function SurgeModule(moduleArg = {}) {
         }
       }
     } catch (err2) {
-      _iterator4.e(err2);
+      _iterator6.e(err2);
     } finally {
-      _iterator4.f();
+      _iterator6.f();
     }
   }, mkdev: function mkdev(path, mode, dev) {
     if (typeof dev == "undefined") {
@@ -2766,18 +3005,18 @@ async function SurgeModule(moduleArg = {}) {
   }, quit: function quit() {
     FS.initialized = false;
     _fflush(0);
-    var _iterator5 = _createForOfIteratorHelper(FS.streams), _step5;
+    var _iterator7 = _createForOfIteratorHelper(FS.streams), _step7;
     try {
-      for (_iterator5.s(); !(_step5 = _iterator5.n()).done; ) {
-        var stream = _step5.value;
+      for (_iterator7.s(); !(_step7 = _iterator7.n()).done; ) {
+        var stream = _step7.value;
         if (stream) {
           FS.close(stream);
         }
       }
     } catch (err2) {
-      _iterator5.e(err2);
+      _iterator7.e(err2);
     } finally {
-      _iterator5.f();
+      _iterator7.f();
     }
   }, findObject: function findObject(path, dontResolveLastLink) {
     var ret = FS.analyzePath(path, dontResolveLastLink);
@@ -2997,13 +3236,13 @@ async function SurgeModule(moduleArg = {}) {
     } } });
     var stream_ops = {};
     var _loop = function _loop2() {
-      var _Object$entries2$_i = _slicedToArray(_Object$entries2[_i3], 2), key = _Object$entries2$_i[0], fn = _Object$entries2$_i[1];
+      var _Object$entries2$_i = _slicedToArray(_Object$entries2[_i5], 2), key = _Object$entries2$_i[0], fn = _Object$entries2$_i[1];
       stream_ops[key] = function() {
         FS.forceLoadFile(node);
         return fn.apply(void 0, arguments);
       };
     };
-    for (var _i3 = 0, _Object$entries2 = Object.entries(node.stream_ops); _i3 < _Object$entries2.length; _i3++) {
+    for (var _i5 = 0, _Object$entries2 = Object.entries(node.stream_ops); _i5 < _Object$entries2.length; _i5++) {
       _loop();
     }
     function writeChunks(stream, buffer, offset, length, position) {
@@ -4204,10 +4443,10 @@ async function SurgeModule(moduleArg = {}) {
     var typeConverters = new Array(dependentTypes.length);
     var unregisteredTypes = [];
     var registered = 0;
-    var _iterator6 = _createForOfIteratorHelper(dependentTypes.entries()), _step6;
+    var _iterator8 = _createForOfIteratorHelper(dependentTypes.entries()), _step8;
     try {
       var _loop2 = function _loop22() {
-        var _step6$value = _slicedToArray(_step6.value, 2), i = _step6$value[0], dt = _step6$value[1];
+        var _step8$value = _slicedToArray(_step8.value, 2), i = _step8$value[0], dt = _step8$value[1];
         if (registeredTypes.hasOwnProperty(dt)) {
           typeConverters[i] = registeredTypes[dt];
         } else {
@@ -4224,13 +4463,13 @@ async function SurgeModule(moduleArg = {}) {
           });
         }
       };
-      for (_iterator6.s(); !(_step6 = _iterator6.n()).done; ) {
+      for (_iterator8.s(); !(_step8 = _iterator8.n()).done; ) {
         _loop2();
       }
     } catch (err2) {
-      _iterator6.e(err2);
+      _iterator8.e(err2);
     } finally {
-      _iterator6.f();
+      _iterator8.f();
     }
     if (0 === unregisteredTypes.length) {
       onComplete(typeConverters);
@@ -5114,19 +5353,19 @@ async function SurgeModule(moduleArg = {}) {
   var _environ_get = function _environ_get2(__environ, environ_buf) {
     var bufSize = 0;
     var envp = 0;
-    var _iterator7 = _createForOfIteratorHelper(_getEnvStrings()), _step7;
+    var _iterator9 = _createForOfIteratorHelper(_getEnvStrings()), _step9;
     try {
-      for (_iterator7.s(); !(_step7 = _iterator7.n()).done; ) {
-        var string = _step7.value;
+      for (_iterator9.s(); !(_step9 = _iterator9.n()).done; ) {
+        var string = _step9.value;
         var ptr = environ_buf + bufSize;
         HEAPU32[__environ + envp >> 2] = ptr;
         bufSize += stringToUTF8(string, ptr, Infinity) + 1;
         envp += 4;
       }
     } catch (err2) {
-      _iterator7.e(err2);
+      _iterator9.e(err2);
     } finally {
-      _iterator7.f();
+      _iterator9.f();
     }
     return 0;
   };
@@ -5135,16 +5374,16 @@ async function SurgeModule(moduleArg = {}) {
     HEAPU32[penviron_count >> 2] = strings.length;
     checkInt32(strings.length);
     var bufSize = 0;
-    var _iterator8 = _createForOfIteratorHelper(strings), _step8;
+    var _iterator0 = _createForOfIteratorHelper(strings), _step0;
     try {
-      for (_iterator8.s(); !(_step8 = _iterator8.n()).done; ) {
-        var string = _step8.value;
+      for (_iterator0.s(); !(_step0 = _iterator0.n()).done; ) {
+        var string = _step0.value;
         bufSize += lengthBytesUTF8(string) + 1;
       }
     } catch (err2) {
-      _iterator8.e(err2);
+      _iterator0.e(err2);
     } finally {
-      _iterator8.f();
+      _iterator0.f();
     }
     HEAPU32[penviron_buf_size >> 2] = bufSize;
     checkInt32(bufSize);
@@ -5335,6 +5574,18 @@ async function SurgeModule(moduleArg = {}) {
       return ccall(ident, returnType, argTypes, args, opts);
     };
   };
+  var FS_createPath = function FS_createPath2() {
+    return FS.createPath.apply(FS, arguments);
+  };
+  var FS_unlink = function FS_unlink2() {
+    return FS.unlink.apply(FS, arguments);
+  };
+  var FS_createLazyFile = function FS_createLazyFile2() {
+    return FS.createLazyFile.apply(FS, arguments);
+  };
+  var FS_createDevice = function FS_createDevice2() {
+    return FS.createDevice.apply(FS, arguments);
+  };
   FS.createPreloadedFile = FS_createPreloadedFile;
   FS.preloadFile = FS_preloadFile;
   FS.staticInit();
@@ -5371,13 +5622,21 @@ async function SurgeModule(moduleArg = {}) {
     }
     consumedModuleProp("preInit");
   }
+  Module["addRunDependency"] = addRunDependency;
+  Module["removeRunDependency"] = removeRunDependency;
   Module["ccall"] = ccall;
   Module["cwrap"] = cwrap;
   Module["decrementExceptionRefcount"] = decrementExceptionRefcount;
   Module["getExceptionMessage"] = getExceptionMessage;
+  Module["FS_preloadFile"] = FS_preloadFile;
+  Module["FS_unlink"] = FS_unlink;
+  Module["FS_createPath"] = FS_createPath;
+  Module["FS_createDevice"] = FS_createDevice;
+  Module["FS_createDataFile"] = FS_createDataFile;
+  Module["FS_createLazyFile"] = FS_createLazyFile;
   var missingLibrarySymbols = ["writeI53ToI64", "writeI53ToI64Clamped", "writeI53ToI64Signaling", "writeI53ToU64Clamped", "writeI53ToU64Signaling", "readI53FromU64", "convertI32PairToI53", "convertU32PairToI53", "getTempRet0", "zeroMemory", "withStackSave", "inetPton4", "inetNtop4", "inetPton6", "inetNtop6", "readSockaddr", "writeSockaddr", "readEmAsmArgs", "jstoi_q", "autoResumeAudioContext", "runtimeKeepalivePush", "runtimeKeepalivePop", "asmjsMangle", "HandleAllocator", "addOnInit", "addOnPostCtor", "addOnPreMain", "addOnExit", "STACK_SIZE", "STACK_ALIGN", "POINTER_SIZE", "ASSERTIONS", "convertJsFunctionToWasm", "getEmptyTableSlot", "updateTableMap", "getFunctionAddress", "addFunction", "removeFunction", "intArrayToString", "stringToAscii", "stringToNewUTF8", "registerKeyEventCallback", "maybeCStringToJsString", "findEventTarget", "getBoundingClientRect", "fillMouseEventData", "registerMouseEventCallback", "registerWheelEventCallback", "registerUiEventCallback", "registerFocusEventCallback", "fillDeviceOrientationEventData", "registerDeviceOrientationEventCallback", "fillDeviceMotionEventData", "registerDeviceMotionEventCallback", "screenOrientation", "fillOrientationChangeEventData", "registerOrientationChangeEventCallback", "fillFullscreenChangeEventData", "registerFullscreenChangeEventCallback", "JSEvents_requestFullscreen", "JSEvents_resizeCanvasForFullscreen", "registerRestoreOldStyle", "hideEverythingExceptGivenElement", "restoreHiddenElements", "setLetterbox", "softFullscreenResizeWebGLRenderTarget", "doRequestFullscreen", "fillPointerlockChangeEventData", "registerPointerlockChangeEventCallback", "registerPointerlockErrorEventCallback", "requestPointerLock", "fillVisibilityChangeEventData", "registerVisibilityChangeEventCallback", "registerTouchEventCallback", "fillGamepadEventData", "registerGamepadEventCallback", "registerBeforeUnloadEventCallback", "fillBatteryEventData", "registerBatteryEventCallback", "setCanvasElementSize", "getCanvasElementSize", "jsStackTrace", "getCallstack", "convertPCtoSourceLocation", "wasiRightsToMuslOFlags", "wasiOFlagsToMuslOFlags", "safeSetTimeout", "setImmediateWrapped", "safeRequestAnimationFrame", "clearImmediateWrapped", "registerPostMainLoop", "registerPreMainLoop", "getPromise", "makePromise", "idsToPromises", "makePromiseCallback", "incrementUncaughtExceptionCount", "decrementUncaughtExceptionCount", "Browser_asyncPrepareDataCounter", "arraySum", "addDays", "getSocketFromFD", "getSocketAddress", "FS_mkdirTree", "_setNetworkCallback", "heapObjectForWebGLType", "toTypedArrayIndex", "webgl_enable_ANGLE_instanced_arrays", "webgl_enable_OES_vertex_array_object", "webgl_enable_WEBGL_draw_buffers", "webgl_enable_WEBGL_multi_draw", "webgl_enable_EXT_polygon_offset_clamp", "webgl_enable_EXT_clip_control", "webgl_enable_WEBGL_polygon_mode", "emscriptenWebGLGet", "computeUnpackAlignedImageSize", "colorChannelsInGlTextureFormat", "emscriptenWebGLGetTexPixelData", "emscriptenWebGLGetUniform", "webglGetUniformLocation", "webglPrepareUniformLocationsBeforeFirstUse", "webglGetLeftBracePos", "emscriptenWebGLGetVertexAttrib", "__glGetActiveAttribOrUniform", "writeGLArray", "registerWebGlEventCallback", "runAndAbortIfError", "ALLOC_NORMAL", "ALLOC_STACK", "allocate", "writeStringToMemory", "writeAsciiToMemory", "allocateUTF8", "allocateUTF8OnStack", "demangle", "stackTrace", "getNativeTypeSize", "getFunctionArgsName", "createJsInvokerSignature", "getEnumValueType", "PureVirtualError", "registerInheritedInstance", "unregisterInheritedInstance", "getInheritedInstanceCount", "getLiveInheritedInstances", "enumReadValueFromPointer", "installIndexedIterator", "setDelayFunction", "validateThis", "count_emval_handles", "isCppExceptionObject"];
   missingLibrarySymbols.forEach(missingLibrarySymbol);
-  var unexportedSymbols = ["run", "out", "err", "callMain", "abort", "wasmExports", "writeStackCookie", "checkStackCookie", "readI53FromI64", "convertI32PairToI53Checked", "HEAP8", "HEAPU8", "HEAP16", "HEAPU16", "HEAP32", "HEAPU32", "HEAPF64", "stackSave", "stackRestore", "stackAlloc", "setTempRet0", "createNamedFunction", "ptrToString", "exitJS", "getHeapMax", "growMemory", "ENV", "setStackLimits", "ERRNO_CODES", "strError", "DNS", "Protocols", "Sockets", "timers", "warnOnce", "readEmAsmArgsArray", "getExecutableName", "dynCallLegacy", "getDynCaller", "dynCall", "handleException", "keepRuntimeAlive", "callUserCallback", "maybeExit", "asyncLoad", "alignMemory", "mmapAlloc", "wasmTable", "wasmMemory", "getUniqueRunDependency", "noExitRuntime", "addRunDependency", "removeRunDependency", "addOnPreRun", "addOnPostRun", "freeTableIndexes", "functionsInTableMap", "setValue", "getValue", "PATH", "PATH_FS", "UTF8Decoder", "UTF8ArrayToString", "UTF8ToString", "stringToUTF8Array", "stringToUTF8", "lengthBytesUTF8", "intArrayFromString", "AsciiToString", "UTF16Decoder", "UTF16ToString", "stringToUTF16", "lengthBytesUTF16", "UTF32ToString", "stringToUTF32", "lengthBytesUTF32", "stringToUTF8OnStack", "writeArrayToMemory", "JSEvents", "specialHTMLTargets", "findCanvasEventTarget", "currentFullscreenStrategy", "restoreOldWindowedStyle", "UNWIND_CACHE", "ExitStatus", "getEnvStrings", "checkWasiClock", "doReadv", "doWritev", "initRandomFill", "randomFill", "emSetImmediate", "emClearImmediate_deps", "emClearImmediate", "promiseMap", "uncaughtExceptionCount", "exceptionLast", "exceptionCaught", "ExceptionInfo", "findMatchingCatch", "getExceptionMessageCommon", "incrementExceptionRefcount", "Browser", "requestFullscreen", "requestFullScreen", "setCanvasSize", "getUserMedia", "createContext", "getPreloadedImageData__data", "wget", "MONTH_DAYS_REGULAR", "MONTH_DAYS_LEAP", "MONTH_DAYS_REGULAR_CUMULATIVE", "MONTH_DAYS_LEAP_CUMULATIVE", "isLeapYear", "ydayFromDate", "SYSCALLS", "preloadPlugins", "FS_createPreloadedFile", "FS_preloadFile", "FS_modeStringToFlags", "FS_getMode", "FS_fileDataToTypedArray", "FS_stdin_getChar_buffer", "FS_stdin_getChar", "FS_unlink", "FS_createPath", "FS_createDevice", "FS_readFile", "FS", "FS_root", "FS_mounts", "FS_devices", "FS_streams", "FS_nextInode", "FS_nameTable", "FS_currentPath", "FS_initialized", "FS_ignorePermissions", "FS_filesystems", "FS_syncFSRequests", "FS_lookupPath", "FS_getPath", "FS_hashName", "FS_hashAddNode", "FS_hashRemoveNode", "FS_lookupNode", "FS_createNode", "FS_destroyNode", "FS_isRoot", "FS_isMountpoint", "FS_isFile", "FS_isDir", "FS_isLink", "FS_isChrdev", "FS_isBlkdev", "FS_isFIFO", "FS_isSocket", "FS_flagsToPermissionString", "FS_nodePermissions", "FS_mayLookup", "FS_mayCreate", "FS_mayDelete", "FS_mayOpen", "FS_checkOpExists", "FS_nextfd", "FS_getStreamChecked", "FS_getStream", "FS_createStream", "FS_closeStream", "FS_dupStream", "FS_doSetAttr", "FS_chrdev_stream_ops", "FS_major", "FS_minor", "FS_makedev", "FS_registerDevice", "FS_getDevice", "FS_getMounts", "FS_syncfs", "FS_mount", "FS_unmount", "FS_lookup", "FS_mknod", "FS_statfs", "FS_statfsStream", "FS_statfsNode", "FS_create", "FS_mkdir", "FS_mkdev", "FS_symlink", "FS_rename", "FS_rmdir", "FS_readdir", "FS_readlink", "FS_stat", "FS_fstat", "FS_lstat", "FS_doChmod", "FS_chmod", "FS_lchmod", "FS_fchmod", "FS_doChown", "FS_chown", "FS_lchown", "FS_fchown", "FS_doTruncate", "FS_truncate", "FS_ftruncate", "FS_utime", "FS_open", "FS_close", "FS_isClosed", "FS_llseek", "FS_read", "FS_write", "FS_mmap", "FS_msync", "FS_ioctl", "FS_writeFile", "FS_cwd", "FS_chdir", "FS_createDefaultDirectories", "FS_createDefaultDevices", "FS_createSpecialDirectories", "FS_createStandardStreams", "FS_staticInit", "FS_init", "FS_quit", "FS_findObject", "FS_analyzePath", "FS_createFile", "FS_createDataFile", "FS_forceLoadFile", "FS_createLazyFile", "MEMFS", "TTY", "PIPEFS", "SOCKFS", "tempFixedLengthArray", "miniTempWebGLFloatBuffers", "miniTempWebGLIntBuffers", "GL", "AL", "GLUT", "EGL", "GLEW", "IDBStore", "SDL", "SDL_gfx", "print", "printErr", "jstoi_s", "InternalError", "BindingError", "throwInternalError", "throwBindingError", "registeredTypes", "awaitingDependencies", "typeDependencies", "tupleRegistrations", "structRegistrations", "sharedRegisterType", "whenDependentTypesAreResolved", "getTypeName", "getFunctionName", "heap32VectorToArray", "requireRegisteredType", "usesDestructorStack", "checkArgCount", "getRequiredArgCount", "createJsInvoker", "UnboundTypeError", "EmValType", "EmValOptionalType", "throwUnboundTypeError", "ensureOverloadTable", "exposePublicSymbol", "replacePublicSymbol", "embindRepr", "registeredInstances", "getBasestPointer", "getInheritedInstance", "registeredPointers", "registerType", "integerReadValueFromPointer", "floatReadValueFromPointer", "assertIntegerRange", "readPointer", "runDestructors", "craftInvokerFunction", "embind__requireFunction", "genericPointerToWireType", "constNoSmartPtrRawPointerToWireType", "nonConstNoSmartPtrRawPointerToWireType", "init_RegisteredPointer", "RegisteredPointer", "RegisteredPointer_fromWireType", "runDestructor", "releaseClassHandle", "finalizationRegistry", "detachFinalizer_deps", "detachFinalizer", "attachFinalizer", "makeClassHandle", "init_ClassHandle", "ClassHandle", "throwInstanceAlreadyDeleted", "deletionQueue", "flushPendingDeletes", "delayFunction", "RegisteredClass", "shallowCopyInternalPointer", "downcastPointer", "upcastPointer", "char_0", "char_9", "makeLegalFunctionName", "emval_freelist", "emval_exception_decrefs", "emval_handles", "emval_symbols", "getStringOrSymbol", "Emval", "emval_returnValue", "emval_lookupTypes", "emval_methodCallers", "emval_addMethodCaller"];
+  var unexportedSymbols = ["run", "out", "err", "callMain", "abort", "wasmExports", "writeStackCookie", "checkStackCookie", "readI53FromI64", "convertI32PairToI53Checked", "HEAP8", "HEAPU8", "HEAP16", "HEAPU16", "HEAP32", "HEAPU32", "HEAPF64", "stackSave", "stackRestore", "stackAlloc", "setTempRet0", "createNamedFunction", "ptrToString", "exitJS", "getHeapMax", "growMemory", "ENV", "setStackLimits", "ERRNO_CODES", "strError", "DNS", "Protocols", "Sockets", "timers", "warnOnce", "readEmAsmArgsArray", "getExecutableName", "dynCallLegacy", "getDynCaller", "dynCall", "handleException", "keepRuntimeAlive", "callUserCallback", "maybeExit", "asyncLoad", "alignMemory", "mmapAlloc", "wasmTable", "wasmMemory", "getUniqueRunDependency", "noExitRuntime", "addOnPreRun", "addOnPostRun", "freeTableIndexes", "functionsInTableMap", "setValue", "getValue", "PATH", "PATH_FS", "UTF8Decoder", "UTF8ArrayToString", "UTF8ToString", "stringToUTF8Array", "stringToUTF8", "lengthBytesUTF8", "intArrayFromString", "AsciiToString", "UTF16Decoder", "UTF16ToString", "stringToUTF16", "lengthBytesUTF16", "UTF32ToString", "stringToUTF32", "lengthBytesUTF32", "stringToUTF8OnStack", "writeArrayToMemory", "JSEvents", "specialHTMLTargets", "findCanvasEventTarget", "currentFullscreenStrategy", "restoreOldWindowedStyle", "UNWIND_CACHE", "ExitStatus", "getEnvStrings", "checkWasiClock", "doReadv", "doWritev", "initRandomFill", "randomFill", "emSetImmediate", "emClearImmediate_deps", "emClearImmediate", "promiseMap", "uncaughtExceptionCount", "exceptionLast", "exceptionCaught", "ExceptionInfo", "findMatchingCatch", "getExceptionMessageCommon", "incrementExceptionRefcount", "Browser", "requestFullscreen", "requestFullScreen", "setCanvasSize", "getUserMedia", "createContext", "getPreloadedImageData__data", "wget", "MONTH_DAYS_REGULAR", "MONTH_DAYS_LEAP", "MONTH_DAYS_REGULAR_CUMULATIVE", "MONTH_DAYS_LEAP_CUMULATIVE", "isLeapYear", "ydayFromDate", "SYSCALLS", "preloadPlugins", "FS_createPreloadedFile", "FS_modeStringToFlags", "FS_getMode", "FS_fileDataToTypedArray", "FS_stdin_getChar_buffer", "FS_stdin_getChar", "FS_readFile", "FS", "FS_root", "FS_mounts", "FS_devices", "FS_streams", "FS_nextInode", "FS_nameTable", "FS_currentPath", "FS_initialized", "FS_ignorePermissions", "FS_filesystems", "FS_syncFSRequests", "FS_lookupPath", "FS_getPath", "FS_hashName", "FS_hashAddNode", "FS_hashRemoveNode", "FS_lookupNode", "FS_createNode", "FS_destroyNode", "FS_isRoot", "FS_isMountpoint", "FS_isFile", "FS_isDir", "FS_isLink", "FS_isChrdev", "FS_isBlkdev", "FS_isFIFO", "FS_isSocket", "FS_flagsToPermissionString", "FS_nodePermissions", "FS_mayLookup", "FS_mayCreate", "FS_mayDelete", "FS_mayOpen", "FS_checkOpExists", "FS_nextfd", "FS_getStreamChecked", "FS_getStream", "FS_createStream", "FS_closeStream", "FS_dupStream", "FS_doSetAttr", "FS_chrdev_stream_ops", "FS_major", "FS_minor", "FS_makedev", "FS_registerDevice", "FS_getDevice", "FS_getMounts", "FS_syncfs", "FS_mount", "FS_unmount", "FS_lookup", "FS_mknod", "FS_statfs", "FS_statfsStream", "FS_statfsNode", "FS_create", "FS_mkdir", "FS_mkdev", "FS_symlink", "FS_rename", "FS_rmdir", "FS_readdir", "FS_readlink", "FS_stat", "FS_fstat", "FS_lstat", "FS_doChmod", "FS_chmod", "FS_lchmod", "FS_fchmod", "FS_doChown", "FS_chown", "FS_lchown", "FS_fchown", "FS_doTruncate", "FS_truncate", "FS_ftruncate", "FS_utime", "FS_open", "FS_close", "FS_isClosed", "FS_llseek", "FS_read", "FS_write", "FS_mmap", "FS_msync", "FS_ioctl", "FS_writeFile", "FS_cwd", "FS_chdir", "FS_createDefaultDirectories", "FS_createDefaultDevices", "FS_createSpecialDirectories", "FS_createStandardStreams", "FS_staticInit", "FS_init", "FS_quit", "FS_findObject", "FS_analyzePath", "FS_createFile", "FS_forceLoadFile", "MEMFS", "TTY", "PIPEFS", "SOCKFS", "tempFixedLengthArray", "miniTempWebGLFloatBuffers", "miniTempWebGLIntBuffers", "GL", "AL", "GLUT", "EGL", "GLEW", "IDBStore", "SDL", "SDL_gfx", "print", "printErr", "jstoi_s", "InternalError", "BindingError", "throwInternalError", "throwBindingError", "registeredTypes", "awaitingDependencies", "typeDependencies", "tupleRegistrations", "structRegistrations", "sharedRegisterType", "whenDependentTypesAreResolved", "getTypeName", "getFunctionName", "heap32VectorToArray", "requireRegisteredType", "usesDestructorStack", "checkArgCount", "getRequiredArgCount", "createJsInvoker", "UnboundTypeError", "EmValType", "EmValOptionalType", "throwUnboundTypeError", "ensureOverloadTable", "exposePublicSymbol", "replacePublicSymbol", "embindRepr", "registeredInstances", "getBasestPointer", "getInheritedInstance", "registeredPointers", "registerType", "integerReadValueFromPointer", "floatReadValueFromPointer", "assertIntegerRange", "readPointer", "runDestructors", "craftInvokerFunction", "embind__requireFunction", "genericPointerToWireType", "constNoSmartPtrRawPointerToWireType", "nonConstNoSmartPtrRawPointerToWireType", "init_RegisteredPointer", "RegisteredPointer", "RegisteredPointer_fromWireType", "runDestructor", "releaseClassHandle", "finalizationRegistry", "detachFinalizer_deps", "detachFinalizer", "attachFinalizer", "makeClassHandle", "init_ClassHandle", "ClassHandle", "throwInstanceAlreadyDeleted", "deletionQueue", "flushPendingDeletes", "delayFunction", "RegisteredClass", "shallowCopyInternalPointer", "downcastPointer", "upcastPointer", "char_0", "char_9", "makeLegalFunctionName", "emval_freelist", "emval_exception_decrefs", "emval_handles", "emval_symbols", "getStringOrSymbol", "Emval", "emval_returnValue", "emval_lookupTypes", "emval_methodCallers", "emval_addMethodCaller"];
   unexportedSymbols.forEach(unexportedRuntimeSymbol);
   function checkIncomingModuleAPI() {
     ignoredModuleProp("fetchSettings");
@@ -5763,9 +6022,9 @@ async function SurgeModule(moduleArg = {}) {
     };
     try {
       _fflush(0);
-      for (var _i4 = 0, _arr2 = ["stdout", "stderr"]; _i4 < _arr2.length; _i4++) {
+      for (var _i6 = 0, _arr2 = ["stdout", "stderr"]; _i6 < _arr2.length; _i6++) {
         var _tty;
-        var name = _arr2[_i4];
+        var name = _arr2[_i6];
         var info = FS.analyzePath("/dev/" + name);
         if (!info) return;
         var stream = info.object;
@@ -5795,14 +6054,14 @@ async function SurgeModule(moduleArg = {}) {
     });
   }
   var _loop3 = function _loop32() {
-    var prop = _Object$keys[_i5];
+    var prop = _Object$keys[_i7];
     if (!(prop in moduleArg)) {
       Object.defineProperty(moduleArg, prop, { configurable: true, get: function get() {
         abort("Access to module property ('".concat(prop, "') is no longer possible via the module constructor argument; Instead, use the result of the module constructor."));
       } });
     }
   };
-  for (var _i5 = 0, _Object$keys = Object.keys(Module); _i5 < _Object$keys.length; _i5++) {
+  for (var _i7 = 0, _Object$keys = Object.keys(Module); _i7 < _Object$keys.length; _i7++) {
     _loop3();
   }
   ;

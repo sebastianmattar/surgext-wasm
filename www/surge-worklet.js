@@ -29,7 +29,7 @@
  * called 4 times per callback (128 / 32 = 4). Output is stereo.
  */
 
-import SurgeModule from "./surge-wasm.js?v=20260407x";
+import SurgeModule from "./surge-wasm.js?v=20260407z";
 
 function ensurePerformanceNow() {
   if (
@@ -143,11 +143,11 @@ class SurgeProcessor extends AudioWorkletProcessor {
       case "init": {
         this.port.postMessage({ type: "init_received" });
 
-        // The main thread fetches the .wasm binary (where fetch/XHR are
-        // available) and transfers the ArrayBuffer here.  Passing it as
-        // `wasmBinary` to Emscripten avoids any network request inside the
-        // AudioWorklet scope (which lacks XMLHttpRequest and may lack fetch).
+        // The main thread fetches the .wasm binary and the preloaded .data
+        // package (factory patches/wavetables) where fetch/XHR are available,
+        // then transfers the ArrayBuffers here.
         const wasmBinary = msg.wasmBinary;
+        const preloadData = msg.preloadData;
 
         // Some embedded worklet environments do not expose performance.now().
         // Emscripten uses it very early during module startup.
@@ -158,6 +158,11 @@ class SurgeProcessor extends AudioWorkletProcessor {
         SurgeModule({
           // Supply the pre-fetched WASM binary directly.
           wasmBinary,
+
+          // Supply factory data so Emscripten skips its XHR-based fetch.
+          getPreloadedPackage: preloadData
+            ? (_name, _size) => preloadData
+            : undefined,
 
           printErr: (text) => {
             this.port.postMessage({
@@ -200,6 +205,9 @@ class SurgeProcessor extends AudioWorkletProcessor {
               this.port.postMessage({
                 type: "ready",
                 version: this._surge.getVersion(),
+                patchCount: this._surge.getPatchCount(),
+                categories: this._surge.getCategoryListJSON(),
+                patches: this._surge.getPatchListJSON(),
               });
             } catch (err) {
               const payload = serializeError(err);
@@ -257,6 +265,31 @@ class SurgeProcessor extends AudioWorkletProcessor {
       case "all_notes_off":
         if (this._surge) {
           this._surge.allNotesOff();
+        }
+        break;
+
+      case "load_patch":
+        if (this._surge && typeof msg.index === "number") {
+          this._surge.loadPatchByIndex(msg.index);
+          // Process a few blocks so the patch loads fully.
+          this._surge.process();
+          this.port.postMessage({
+            type: "patch_loaded",
+            index: msg.index,
+            name: this._surge.getCurrentPatchName(),
+          });
+        }
+        break;
+
+      case "jog_patch":
+        if (this._surge) {
+          this._surge.jogPatch(!!msg.increment);
+          this._surge.process();
+          this.port.postMessage({
+            type: "patch_loaded",
+            index: this._surge.getCurrentPatchIndex(),
+            name: this._surge.getCurrentPatchName(),
+          });
         }
         break;
     }

@@ -65,7 +65,10 @@ static std::unique_ptr<WasmPluginLayer> g_wasmLayer;
 class SurgeWasm : public SurgeSynthesizer
 {
   public:
-    explicit SurgeWasm(PluginLayer *parent) : SurgeSynthesizer(parent) {}
+    explicit SurgeWasm(PluginLayer *parent, const std::string &dataPath = "")
+        : SurgeSynthesizer(parent, dataPath)
+    {
+    }
 
     // MIDI ----------------------------------------------------------------
     void playNoteJS(int ch, int note, int vel, int detune)
@@ -97,6 +100,96 @@ class SurgeWasm : public SurgeSynthesizer
         return loadPatchByPath(path.c_str(), -1, "");
     }
 
+    void loadPatchByIndexJS(int idx)
+    {
+        if (idx >= 0 && idx < (int)storage.patch_list.size())
+            loadPatch(idx);
+    }
+
+    void jogPatchJS(bool increment)
+    {
+        jogPatch(increment, true);
+        // jogPatch only enqueues the load via patchid_queue; since
+        // audio_processing_active is true the queue isn't drained
+        // automatically. Drain it synchronously here.
+        int q = patchid_queue.load();
+        if (q >= 0)
+        {
+            loadPatch(q);
+            patchid_queue = -1;
+        }
+    }
+    void jogCategoryJS(bool increment)
+    {
+        jogCategory(increment);
+        int q = patchid_queue.load();
+        if (q >= 0)
+        {
+            loadPatch(q);
+            patchid_queue = -1;
+        }
+    }
+
+    // Return the full patch list as JSON: [{"name":"...", "cat":idx}, ...]
+    std::string getPatchListJSON() const
+    {
+        std::string r = "[";
+        for (size_t i = 0; i < storage.patch_list.size(); ++i)
+        {
+            if (i)
+                r += ",";
+            const auto &p = storage.patch_list[i];
+            // Escape double-quotes in patch name
+            std::string safeName;
+            for (char c : p.name)
+            {
+                if (c == '"')
+                    safeName += "\\\"";
+                else if (c == '\\')
+                    safeName += "\\\\";
+                else
+                    safeName += c;
+            }
+            r += "{\"name\":\"" + safeName + "\",\"cat\":" + std::to_string(p.category) + "}";
+        }
+        r += "]";
+        return r;
+    }
+
+    // Return category list as JSON: [{"name":"...", "id":idx}, ...]
+    std::string getCategoryListJSON() const
+    {
+        std::string r = "[";
+        for (size_t i = 0; i < storage.patch_category.size(); ++i)
+        {
+            if (i)
+                r += ",";
+            const auto &c = storage.patch_category[i];
+            std::string safeName;
+            for (char ch : c.name)
+            {
+                if (ch == '"')
+                    safeName += "\\\"";
+                else if (ch == '\\')
+                    safeName += "\\\\";
+                else
+                    safeName += ch;
+            }
+            r += "{\"name\":\"" + safeName + "\",\"id\":" + std::to_string(i) + "}";
+        }
+        r += "]";
+        return r;
+    }
+
+    std::string getCurrentPatchName() const
+    {
+        return storage.getPatch().name;
+    }
+
+    int getCurrentPatchIndex() const { return patchid; }
+    int getCurrentCategoryIndex() const { return current_category_id; }
+    int getPatchCount() const { return (int)storage.patch_list.size(); }
+
     // Parameters ----------------------------------------------------------
     // Set a parameter by its synth-side integer ID (0-indexed).
     // value01 is normalised 0..1. Use the surgepy patch inspector or the
@@ -125,7 +218,8 @@ SurgeWasm *createSurge(float sampleRate)
     if (!g_wasmLayer)
         g_wasmLayer = std::make_unique<WasmPluginLayer>();
 
-    auto *s = new SurgeWasm(g_wasmLayer.get());
+    // Pass the VFS mount point where --preload-file places factory data.
+    auto *s = new SurgeWasm(g_wasmLayer.get(), "/surge-data");
     // In browser builds we may not have a patch database loaded, so initialize
     // a deterministic audible patch state directly.
     s->storage.getPatch().init_default_values();
@@ -158,8 +252,17 @@ EMSCRIPTEN_BINDINGS(surge_wasm)
         .function("getOutputLeft",  &SurgeWasm::getOutputLeft)
         .function("getOutputRight", &SurgeWasm::getOutputRight)
         // Patches & params
-        .function("loadPatch",      &SurgeWasm::loadPatchJS)
-        .function("setParamById",   &SurgeWasm::setParamById)
+        .function("loadPatch",          &SurgeWasm::loadPatchJS)
+        .function("loadPatchByIndex",   &SurgeWasm::loadPatchByIndexJS)
+        .function("jogPatch",           &SurgeWasm::jogPatchJS)
+        .function("jogCategory",        &SurgeWasm::jogCategoryJS)
+        .function("getPatchListJSON",   &SurgeWasm::getPatchListJSON)
+        .function("getCategoryListJSON",&SurgeWasm::getCategoryListJSON)
+        .function("getCurrentPatchName",&SurgeWasm::getCurrentPatchName)
+        .function("getCurrentPatchIndex",&SurgeWasm::getCurrentPatchIndex)
+        .function("getCurrentCategoryIndex",&SurgeWasm::getCurrentCategoryIndex)
+        .function("getPatchCount",      &SurgeWasm::getPatchCount)
+        .function("setParamById",       &SurgeWasm::setParamById)
         // Metadata
         .function("getVersion",     &SurgeWasm::getVersion)
         .function("getBlockSize",   &SurgeWasm::getBlockSize);

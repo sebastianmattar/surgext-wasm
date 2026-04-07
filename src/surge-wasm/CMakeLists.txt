@@ -7,11 +7,8 @@
 #   www/surge-wasm.js   — ES6 module loader
 #   www/surge-wasm.wasm — compiled WASM binary (fetched at runtime)
 #
-# Optional: add patch/wavetable data to the virtual filesystem:
-#   target_link_options(${PROJECT_NAME} PRIVATE
-#     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/resources/data@/resources/data"
-#   )
-# This embeds factory content in surge-wasm.data alongside the .js/.wasm files.
+# Factory patches & wavetables are preloaded into the Emscripten VFS at /surge-data/.
+# SurgeStorage receives "/surge-data" as its datapath and discovers patches_factory/ etc.
 
 project(surge-wasm)
 
@@ -29,6 +26,11 @@ target_compile_options(${PROJECT_NAME} PRIVATE -msimd128)
 target_link_options(${PROJECT_NAME} PRIVATE
   # Embind: C++ ↔ JS bindings
   "--bind"
+
+  # Preload factory patches and wavetables into the Emscripten virtual filesystem.
+  # Mounted at /surge-data/ — matches the datapath passed to SurgeStorage.
+  "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/resources/data/patches_factory@/surge-data/patches_factory"
+  "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/resources/data/wavetables@/surge-data/wavetables"
 
   # Memory: allow growth beyond initial 64 MB (Surge voices + effects need room)
   "-sALLOW_MEMORY_GROWTH=1"
