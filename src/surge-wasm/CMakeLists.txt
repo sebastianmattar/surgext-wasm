@@ -6,9 +6,10 @@
 # Output:
 #   www/surge-wasm.js   — ES6 module loader
 #   www/surge-wasm.wasm — compiled WASM binary (fetched at runtime)
+#   www/surge-data.data — factory patches & wavetables (built separately by file_packager)
 #
-# Factory patches & wavetables are preloaded into the Emscripten VFS at /surge-data/.
-# SurgeStorage receives "/surge-data" as its datapath and discovers patches_factory/ etc.
+# The data file is fetched by the main thread and transferred to the AudioWorklet.
+# SurgeStorage receives "/surge-data" as its datapath.
 
 project(surge-wasm)
 
@@ -40,10 +41,8 @@ target_link_options(${PROJECT_NAME} PRIVATE
   # Embind: C++ ↔ JS bindings
   "--bind"
 
-  # Preload factory patches and wavetables into the Emscripten virtual filesystem.
-  # Mounted at /surge-data/ — matches the datapath passed to SurgeStorage.
-  "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/resources/data/patches_factory@/surge-data/patches_factory"
-  "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/resources/data/wavetables@/surge-data/wavetables"
+  # Include Emscripten VFS support so preloaded data packages work at runtime.
+  "-sFORCE_FILESYSTEM=1"
 
   # Memory: allow growth beyond initial 64 MB (Surge voices + effects need room)
   "-sALLOW_MEMORY_GROWTH=1"
@@ -81,8 +80,10 @@ target_link_options(${PROJECT_NAME} PRIVATE
   "-sENVIRONMENT=web,worker"
 
   # Expose heap utilities needed at runtime.
-  # getExceptionMessage is needed to decode native Wasm exceptions (-fwasm-exceptions).
-  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32,getExceptionMessage"
+  # FS_createPath / FS_createDataFile: populate the virtual filesystem from a
+  #   separate data package (closure-safe standalone helpers).
+  # getExceptionMessage: decode native Wasm exceptions (-fwasm-exceptions).
+  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32,getExceptionMessage,FS_createPath,FS_createDataFile"
 )
 
 # Closure Compiler: minify the JS glue code in Release builds.

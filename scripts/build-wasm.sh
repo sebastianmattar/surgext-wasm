@@ -106,6 +106,54 @@ echo "── Build ────────────────────�
 cmake --build "$BUILD_DIR" --target surge-wasm --parallel "$JOBS"
 
 # ---------------------------------------------------------------------------
+# Package factory data separately with file_packager
+# ---------------------------------------------------------------------------
+# This creates surge-data.data (binary blob) + surge-data.js (loader stub).
+# The main thread fetches surge-data.data independently from the WASM module
+# and transfers it to the AudioWorklet, which feeds it to Emscripten's VFS
+# via getPreloadedPackage.
+echo ""
+echo "── Package factory data ────────────────────────────────────────────────"
+FILE_PACKAGER="$(dirname "$(which emcc)")/tools/file_packager.py"
+if [[ ! -f "$FILE_PACKAGER" ]]; then
+  # Fallback: try the common emsdk layout
+  FILE_PACKAGER="${EMSDK:-$HOME/emsdk}/upstream/emscripten/tools/file_packager.py"
+fi
+
+if [[ -f "$FILE_PACKAGER" ]]; then
+  python3 "$FILE_PACKAGER" "$PWD/www/surge-data.data" \
+    --preload "$PWD/resources/data/patches_factory@/surge-data/patches_factory" \
+    --preload "$PWD/resources/data/wavetables@/surge-data/wavetables" \
+    --js-output="$PWD/www/surge-data.js" \
+    --no-node \
+    --export-name=SurgeModule
+  DATA_SIZE=$(wc -c < "$PWD/www/surge-data.data" | tr -d ' ')
+  echo "✅  surge-data.data: $DATA_SIZE bytes"
+
+  # Extract the file-list metadata from the generated surge-data.js so the
+  # AudioWorklet can populate the Emscripten VFS without importing the full
+  # loader script (which tries to use fetch(), unavailable in worklet scope).
+  python3 -c "
+import sys, json
+text = open(sys.argv[1]).read()
+idx = text.rfind('loadPackage(')
+if idx == -1:
+    print('ERROR: Could not find loadPackage() in surge-data.js', file=sys.stderr)
+    sys.exit(1)
+start = idx + len('loadPackage(')
+end = text.index(');', start)
+meta = json.loads(text[start:end])
+with open(sys.argv[2], 'w') as f:
+    json.dump(meta, f, separators=(',', ':'))
+" "$PWD/www/surge-data.js" "$PWD/www/surge-data-meta.json"
+  META_SIZE=$(wc -c < "$PWD/www/surge-data-meta.json" | tr -d ' ')
+  echo "✅  surge-data-meta.json: $META_SIZE bytes"
+else
+  echo "❌  file_packager.py not found — factory data will be missing"
+  echo "    Expected at: $FILE_PACKAGER"
+fi
+
+# ---------------------------------------------------------------------------
 # Post-process JS for embedded browser compatibility
 # ---------------------------------------------------------------------------
 # Some embedded Chromium runtimes (including certain VS Code integrated browser
@@ -166,11 +214,13 @@ echo ""
 echo "╔══════════════════════════════════════════════════════════════════════╗"
 echo "║  ✅  Build complete                                                  ║"
 echo "║                                                                      ║"
+echo "║  Output files:                                                       ║"
+echo "║    www/surge-wasm.js        — ES6 module loader                      ║"
+echo "║    www/surge-wasm.wasm      — compiled engine binary                 ║"
+echo "║    www/surge-data.data      — factory patches & wavetables           ║"
+echo "║    www/surge-data-meta.json — file-list metadata for VFS population  ║"
+echo "║                                                                      ║"
 echo "║  Serve the demo:                                                     ║"
 echo "║    cd www && python3 -m http.server 8080                             ║"
 echo "║    open http://localhost:8080                                        ║"
-echo "║                                                                      ║"
-echo "║  Tip: add factory patches to the virtual filesystem by appending     ║"
-echo "║  --preload-file resources/data@/resources/data in                    ║"
-echo "║  src/surge-wasm/CMakeLists.txt target_link_options.                  ║"
 echo "╚══════════════════════════════════════════════════════════════════════╝"

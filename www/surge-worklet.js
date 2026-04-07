@@ -176,11 +176,12 @@ class SurgeProcessor extends AudioWorkletProcessor {
       case "init": {
         this.port.postMessage({ type: "init_received" });
 
-        // The main thread fetches the .wasm binary and the preloaded .data
-        // package (factory patches/wavetables) where fetch/XHR are available,
-        // then transfers the ArrayBuffers here.
+        // The main thread fetches the .wasm binary, the .data blob (factory
+        // patches/wavetables), and the metadata JSON (file list with byte
+        // offsets).  All three are transferred here via postMessage.
         const wasmBinary = msg.wasmBinary;
         const preloadData = msg.preloadData;
+        const metadata = msg.metadata;
 
         // Some embedded worklet environments do not expose performance.now().
         // Emscripten uses it very early during module startup.
@@ -191,11 +192,6 @@ class SurgeProcessor extends AudioWorkletProcessor {
         SurgeModule({
           // Supply the pre-fetched WASM binary directly.
           wasmBinary,
-
-          // Supply factory data so Emscripten skips its XHR-based fetch.
-          getPreloadedPackage: preloadData
-            ? (_name, _size) => preloadData
-            : undefined,
 
           printErr: (text) => {
             this.port.postMessage({
@@ -214,6 +210,46 @@ class SurgeProcessor extends AudioWorkletProcessor {
         })
           .then((M) => {
             try {
+              // Populate the Emscripten virtual filesystem from the separate
+              // data package.  The metadata JSON contains {files: [{filename,
+              // start, end}, ...]} and the preloadData ArrayBuffer holds the
+              // packed binary blob matching those offsets.
+              if (preloadData && metadata && metadata.files) {
+                const bytes = new Uint8Array(preloadData);
+                // Build set of unique directory paths to create.
+                const dirs = new Set();
+                for (const file of metadata.files) {
+                  const dir = file.filename.substring(
+                    0,
+                    file.filename.lastIndexOf("/"),
+                  );
+                  // Walk up so parent dirs are created first.
+                  let d = dir;
+                  while (d && d !== "/") {
+                    dirs.add(d);
+                    d = d.substring(0, d.lastIndexOf("/"));
+                  }
+                }
+                // Sort so parents come before children.
+                for (const dir of [...dirs].sort()) {
+                  const parent = dir.substring(0, dir.lastIndexOf("/")) || "/";
+                  const name = dir.substring(dir.lastIndexOf("/") + 1);
+                  M["FS_createPath"](parent, name, true, true);
+                }
+                // Write each file into the VFS.
+                for (const file of metadata.files) {
+                  const data = bytes.subarray(file.start, file.end);
+                  M["FS_createDataFile"](
+                    file.filename,
+                    null,
+                    data,
+                    true,
+                    true,
+                    true,
+                  );
+                }
+              }
+
               this._surge = M.createSurge(sampleRate);
 
               if (typeof this._surge.process !== "function") {
@@ -264,7 +300,9 @@ class SurgeProcessor extends AudioWorkletProcessor {
                 try {
                   const decoded = M.getExceptionMessage(err);
                   payload.decodedException = decoded;
-                  payload.message = Array.isArray(decoded) ? decoded.join(": ") : String(decoded);
+                  payload.message = Array.isArray(decoded)
+                    ? decoded.join(": ")
+                    : String(decoded);
                 } catch (decodeErr) {
                   payload.decodeError = serializeError(decodeErr);
                 }
@@ -296,7 +334,8 @@ class SurgeProcessor extends AudioWorkletProcessor {
               typeof WebAssembly.Exception !== "undefined" &&
               err instanceof WebAssembly.Exception
             ) {
-              payload.message = "WebAssembly.Exception during module init (C++ exception)";
+              payload.message =
+                "WebAssembly.Exception during module init (C++ exception)";
             }
 
             this.port.postMessage({

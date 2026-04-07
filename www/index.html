@@ -243,7 +243,11 @@
     <div class="control-row" id="controls" hidden>
       <label for="volume">Volume</label>
       <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" />
-      <span id="kbd-info" style="margin-left: 12px; font-size: 0.75rem; opacity: 0.5">Oct 3  Vel 100</span>
+      <span
+        id="kbd-info"
+        style="margin-left: 12px; font-size: 0.75rem; opacity: 0.5"
+        >Oct 3 Vel 100</span
+      >
     </div>
 
     <div id="keyboard" hidden></div>
@@ -344,7 +348,11 @@
       // ── MIDI helpers ──────────────────────────────────────────────────────────────
       function noteOn(midi, vel) {
         if (!surgeReady) return;
-        worklet.port.postMessage({ type: "note_on", note: midi, vel: vel != null ? vel : 100 });
+        worklet.port.postMessage({
+          type: "note_on",
+          note: midi,
+          vel: vel != null ? vel : 100,
+        });
         const key = document.querySelector(`[data-midi="${midi}"]`);
         if (key) key.classList.add("active");
       }
@@ -397,11 +405,24 @@
       // Top row (black keys):    W E   T Y U   O P  (sharps/flats)
       // Z / X = octave down / up        C / V = velocity down / up
       const NOTE_OFFSETS = {
-        a: 0,  w: 1,  s: 2,  e: 3,  d: 4,         // C C# D D# E
-        f: 5,  t: 6,  g: 7,  y: 8,  h: 9,  u: 10, // F F# G G# A A#
-        j: 11, k: 12, o: 13, l: 14, p: 15,         // B C  C# D  D#
+        a: 0,
+        w: 1,
+        s: 2,
+        e: 3,
+        d: 4, // C C# D D# E
+        f: 5,
+        t: 6,
+        g: 7,
+        y: 8,
+        h: 9,
+        u: 10, // F F# G G# A A#
+        j: 11,
+        k: 12,
+        o: 13,
+        l: 14,
+        p: 15, // B C  C# D  D#
       };
-      let kbdOctave = 3;    // C3 = MIDI 48
+      let kbdOctave = 3; // C3 = MIDI 48
       let kbdVelocity = 100;
       const heldKeys = new Set();
 
@@ -619,8 +640,9 @@
                   buildPatchSelector(patchList, categoryList);
                   // Select the initially loaded patch
                   if (typeof data.currentPatchIndex === "number") {
-                    document.getElementById("patch-select").value =
-                      String(data.currentPatchIndex);
+                    document.getElementById("patch-select").value = String(
+                      data.currentPatchIndex,
+                    );
                   }
                   if (data.currentPatchName) {
                     document.getElementById("preset-name").textContent =
@@ -687,22 +709,27 @@
             };
 
             setStatus("Fetching WASM binary & factory data…");
-            setMeter("Meter: fetching .wasm + .data...");
+            setMeter("Meter: fetching .wasm + .data + metadata...");
             const base = window.location.href;
-            const [wasmResp, dataResp] = await Promise.all([
+            const [wasmResp, dataResp, metaResp] = await Promise.all([
               fetch(new URL("./surge-wasm.wasm", base).href),
-              fetch(new URL("./surge-wasm.data", base).href).catch(() => null),
+              fetch(new URL("./surge-data.data", base).href).catch(() => null),
+              fetch(new URL("./surge-data-meta.json", base).href).catch(
+                () => null,
+              ),
             ]);
             if (!wasmResp.ok)
               throw new Error(`WASM fetch failed: ${wasmResp.status}`);
             const wasmBinary = await wasmResp.arrayBuffer();
             const preloadData =
               dataResp && dataResp.ok ? await dataResp.arrayBuffer() : null;
+            const metadata =
+              metaResp && metaResp.ok ? await metaResp.json() : null;
             setMeter("Meter: fetched, sending to worklet...");
             const transferables = [wasmBinary];
             if (preloadData) transferables.push(preloadData);
             worklet.port.postMessage(
-              { type: "init", wasmBinary, preloadData },
+              { type: "init", wasmBinary, preloadData, metadata },
               transferables,
             );
             setStatus("Initialising Surge…");
