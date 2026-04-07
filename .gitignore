@@ -108,3 +108,5 @@ minst.sh
 
 Testing/
 installer-tmp/
+.emscripten-cache/
+build-wasm/

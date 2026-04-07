@@ -284,7 +284,10 @@ if(APPLE)
 elseif(UNIX)
   target_compile_definitions(${PROJECT_NAME} PUBLIC LINUX=1)
 
-  if(SKBUILD)
+  if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+    # Emscripten does not use native pthread linkage unless USE_PTHREADS is enabled,
+    # and wasm-ld rejects GNU ld flags like --no-undefined.
+  elseif(SKBUILD)
     target_link_libraries(${PROJECT_NAME} PRIVATE
       pthread
     )

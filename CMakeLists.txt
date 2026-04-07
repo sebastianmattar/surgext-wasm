@@ -51,6 +51,8 @@ option(SURGE_BUILD_32BIT_LINUX "Allow non-working Surge XT builds to run on 32-b
 if(${CMAKE_SIZEOF_VOID_P} EQUAL 4)
   if(WIN32)
     message(STATUS "Windows 32-bit build is lightly tested")
+  elseif(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+    message(STATUS "Allowing 32-bit wasm target for Emscripten build")
   else()
     # If you hit this error and want to try and do a 32-bit build on your Linux variant,
     # most likely you will need to conditionally #ifdef out the Spring Reverb and a few other

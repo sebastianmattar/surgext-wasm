@@ -186,3 +186,9 @@ endif()
 if(NOT CMAKE_CROSSCOMPILING AND NOT SURGE_SKIP_JUCE_FOR_RACK)
   include(cmake/pluginval.cmake)
 endif()
+
+# ── WebAssembly / Emscripten target ─────────────────────────────────────────
+# Built only when configuring with emcmake. See scripts/build-wasm.sh.
+if(CMAKE_SYSTEM_NAME STREQUAL "Emscripten")
+  add_subdirectory(surge-wasm)
+endif()

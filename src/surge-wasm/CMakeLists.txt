@@ -1,0 +1,74 @@
+# vi:set sw=2 et:
+# Surge XT — Emscripten / WebAssembly target
+#
+# This target is only included when building with emcmake (see build-wasm.sh).
+#
+# Output:
+#   www/surge-wasm.js   — ES6 module with embedded WASM payload (single-file)
+#
+# Optional: add patch/wavetable data to the virtual filesystem:
+#   target_link_options(${PROJECT_NAME} PRIVATE
+#     "SHELL:--preload-file ${CMAKE_SOURCE_DIR}/resources/data@/resources/data"
+#   )
+# This embeds factory content in surge-wasm.data alongside the .js/.wasm files.
+
+project(surge-wasm)
+
+add_executable(${PROJECT_NAME} surgewasm.cpp)
+
+target_link_libraries(${PROJECT_NAME} PRIVATE surge::surge-common)
+
+# WASM SIMD128 — simde translates Surge's SSE2 usage to these instructions.
+# All modern browsers (Chrome 91+, Firefox 89+, Safari 16.4+) support SIMD128.
+target_compile_options(${PROJECT_NAME} PRIVATE -msimd128)
+
+# ---------------------------------------------------------------------------
+# Emscripten link flags
+# ---------------------------------------------------------------------------
+target_link_options(${PROJECT_NAME} PRIVATE
+  # Embind: C++ ↔ JS bindings
+  "--bind"
+
+  # Memory: allow growth beyond initial 64 MB (Surge voices + effects need room)
+  "-sALLOW_MEMORY_GROWTH=1"
+  "-sINITIAL_MEMORY=67108864"
+
+  # Module factory: SurgeModule() returns a Promise<Module>
+  # Compatible with both <script type="module"> and AudioWorklet import
+  "-sMODULARIZE=1"
+  "-sEXPORT_NAME=SurgeModule"
+  "-sEXPORT_ES6=1"
+
+  # Embed .wasm payload inside the JS module so AudioWorklet does not need fetch().
+  # This is required for environments where fetch() is unavailable in worklet scope.
+  "-sSINGLE_FILE=1"
+
+  # No pthreads — simplifies deployment (no SharedArrayBuffer COOP/COEP headers).
+  # Re-enable with -sUSE_PTHREADS=1 and add the required HTTP headers for threading.
+  "-sUSE_PTHREADS=0"
+
+  # C++ exception support (Surge uses exceptions for error handling)
+  "-sDISABLE_EXCEPTION_CATCHING=0"
+
+  # Better runtime diagnostics while stabilizing the browser POC.
+  "-sASSERTIONS=2"
+
+  # Generate JS compatible with older embedded Chromium runtimes.
+  "-sMIN_CHROME_VERSION=80"
+  "-sMIN_FIREFOX_VERSION=68"
+  "-sLEGACY_VM_SUPPORT=1"
+
+  # Target browser main thread and worker/worklet environments.
+  "-sENVIRONMENT=web,worker"
+
+  # Expose heap utilities for memory introspection during development
+  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32,getExceptionMessage,decrementExceptionRefcount"
+)
+
+# ---------------------------------------------------------------------------
+# Output — place .js next to index.html / surge-worklet.js
+# ---------------------------------------------------------------------------
+set_target_properties(${PROJECT_NAME} PROPERTIES
+  SUFFIX ".js"
+  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/www"
+)

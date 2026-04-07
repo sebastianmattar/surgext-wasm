@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Surge XT — Browser POC</title>
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: #1a1a1f;
+        color: #e0e0e6;
+        font-family:
+          system-ui,
+          -apple-system,
+          sans-serif;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 28px;
+        padding: 24px;
+      }
+
+      /* ── Header ──────────────────────────────────────────────── */
+      header {
+        text-align: center;
+      }
+      header h1 {
+        font-size: 1.6rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: #f5a623;
+      }
+      #version {
+        font-size: 0.75rem;
+        opacity: 0.5;
+        margin-top: 2px;
+      }
+
+      /* ── Status pill ─────────────────────────────────────────── */
+      #status {
+        font-size: 0.82rem;
+        padding: 4px 14px;
+        border-radius: 20px;
+        background: #2a2a32;
+        border: 1px solid #3a3a46;
+        transition:
+          background 0.3s,
+          border-color 0.3s;
+      }
+      #status.ready {
+        background: #1a3020;
+        border-color: #3a7050;
+        color: #7fc89a;
+      }
+      #status.error {
+        background: #301a1a;
+        border-color: #703a3a;
+        color: #c87f7f;
+      }
+
+      /* ── Start button ────────────────────────────────────────── */
+      #btn-start {
+        padding: 10px 32px;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 8px;
+        border: none;
+        background: #f5a623;
+        color: #1a1a1f;
+        cursor: pointer;
+        transition:
+          opacity 0.15s,
+          transform 0.1s;
+      }
+      #btn-start:hover {
+        opacity: 0.88;
+      }
+      #btn-start:active {
+        transform: scale(0.97);
+      }
+      #btn-start:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+
+      /* ── Volume ──────────────────────────────────────────────── */
+      .control-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.82rem;
+        opacity: 0.7;
+      }
+      #volume {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 120px;
+        height: 4px;
+        border-radius: 2px;
+        background: #3a3a46;
+        outline: none;
+        cursor: pointer;
+      }
+      #volume::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: #f5a623;
+      }
+
+      /* ── Piano keyboard ──────────────────────────────────────── */
+      #keyboard {
+        position: relative;
+        height: 120px;
+        user-select: none;
+        touch-action: none;
+      }
+
+      .key {
+        position: absolute;
+        border-radius: 0 0 4px 4px;
+        cursor: pointer;
+        transition: background 0.04s;
+      }
+      .key.white {
+        width: 34px;
+        height: 120px;
+        background: #f0ede8;
+        border: 1px solid #555;
+        border-top: none;
+        z-index: 1;
+      }
+      .key.white:hover {
+        background: #ffe8c0;
+      }
+      .key.white.active {
+        background: #f5a623 !important;
+      }
+
+      .key.black {
+        width: 22px;
+        height: 72px;
+        background: #1e1e22;
+        border: 1px solid #000;
+        border-top: none;
+        z-index: 2;
+      }
+      .key.black:hover {
+        background: #3a3a44;
+      }
+      .key.black.active {
+        background: #80500a !important;
+      }
+
+      /* ── Footer ──────────────────────────────────────────────── */
+      footer {
+        font-size: 0.72rem;
+        opacity: 0.35;
+        text-align: center;
+        line-height: 1.6;
+      }
+      footer a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Surge XT</h1>
+      <div id="version">WebAssembly POC</div>
+    </header>
+
+    <div id="status">Click Start to initialise audio</div>
+    <div id="meter" style="font-size: 0.78rem; opacity: 0.75">Meter: idle</div>
+
+    <button id="btn-start">Start Audio</button>
+
+    <div class="control-row" id="controls" hidden>
+      <label for="volume">Volume</label>
+      <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" />
+    </div>
+
+    <div id="keyboard" hidden></div>
+
+    <footer>
+      Surge XT is free software (GPL-3).
+      <a
+        href="https://surge-synthesizer.github.io"
+        target="_blank"
+        rel="noopener"
+        >surge-synthesizer.github.io</a
+      ><br />
+      WASM POC — Formula Oscillator disabled (LuaJIT → WASM; use Lua 5.4 to
+      restore).
+    </footer>
+
+    <script type="module">
+      // ── Constants ─────────────────────────────────────────────────────────────────
+      const WORKLET_URL = "surge-worklet.js?v=20260407u";
+      const PROCESSOR_NAME = "surge-processor";
+
+      // Two octaves: C3 (MIDI 48) through B4 (MIDI 71)
+      const START_MIDI = 48;
+      const OCTAVES = 2;
+
+      // White key left position (px) within one octave of width = 7 × KEY_W
+      const KEY_W = 34; // white key width
+      // For each semitone 0..11: [isBlack, left-offset-within-octave-in-px]
+      // Black keys are positioned to split the gap between their flanking white keys.
+      const KEY_LAYOUT = [
+        //  semitone   isBlack  leftPx (within one 7-key octave block)
+        [false, 0 * KEY_W], // C
+        [true, 0 * KEY_W + 22], // C#
+        [false, 1 * KEY_W], // D
+        [true, 1 * KEY_W + 22], // D#
+        [false, 2 * KEY_W], // E
+        [false, 3 * KEY_W], // F
+        [true, 3 * KEY_W + 22], // F#
+        [false, 4 * KEY_W], // G
+        [true, 4 * KEY_W + 22], // G#
+        [false, 5 * KEY_W], // A
+        [true, 5 * KEY_W + 22], // A#
+        [false, 6 * KEY_W], // B
+      ];
+      const OCTAVE_WIDTH = 7 * KEY_W;
+      const NOTE_NAMES = [
+        "C",
+        "C#",
+        "D",
+        "D#",
+        "E",
+        "F",
+        "F#",
+        "G",
+        "G#",
+        "A",
+        "A#",
+        "B",
+      ];
+
+      // ── State ─────────────────────────────────────────────────────────────────────
+      let audioCtx = null;
+      let gainNode = null;
+      let worklet = null;
+      let surgeReady = false;
+      let lastPeak = 0;
+      let meterMessages = 0;
+      let workletMessages = 0;
+
+      function setMeter(text) {
+        const el = document.getElementById("meter");
+        if (el) el.textContent = text;
+      }
+
+      // ── Build keyboard ────────────────────────────────────────────────────────────
+      function buildKeyboard() {
+        const container = document.getElementById("keyboard");
+        const totalW = OCTAVES * OCTAVE_WIDTH;
+        container.style.width = totalW + "px";
+
+        for (let oct = 0; oct < OCTAVES; oct++) {
+          for (let semi = 0; semi < 12; semi++) {
+            const [isBlack, relLeft] = KEY_LAYOUT[semi];
+            const midi = START_MIDI + oct * 12 + semi;
+            const octNum = Math.floor(midi / 12) - 1;
+            const el = document.createElement("div");
+            el.className = `key ${isBlack ? "black" : "white"}`;
+            el.style.left = oct * OCTAVE_WIDTH + relLeft + "px";
+            el.dataset.midi = midi;
+            el.title = `${NOTE_NAMES[semi]}${octNum} (MIDI ${midi})`;
+            container.appendChild(el);
+          }
+        }
+      }
+
+      // ── MIDI helpers ──────────────────────────────────────────────────────────────
+      function noteOn(midi) {
+        if (!surgeReady) return;
+        worklet.port.postMessage({ type: "note_on", note: midi, vel: 100 });
+        const key = document.querySelector(`[data-midi="${midi}"]`);
+        if (key) key.classList.add("active");
+      }
+
+      function noteOff(midi) {
+        if (!surgeReady) return;
+        worklet.port.postMessage({ type: "note_off", note: midi });
+        const key = document.querySelector(`[data-midi="${midi}"]`);
+        if (key) key.classList.remove("active");
+      }
+
+      // ── Keyboard pointer events ───────────────────────────────────────────────────
+      const pressedNotes = new Set();
+
+      function midiFromEvent(e) {
+        const el = e.target.closest("[data-midi]");
+        return el ? Number(el.dataset.midi) : null;
+      }
+
+      document
+        .getElementById("keyboard")
+        .addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          const midi = midiFromEvent(e);
+          if (midi == null || pressedNotes.has(midi)) return;
+          pressedNotes.add(midi);
+          e.target.setPointerCapture(e.pointerId);
+          noteOn(midi);
+        });
+
+      document.getElementById("keyboard").addEventListener("pointerup", (e) => {
+        const midi = midiFromEvent(e);
+        if (midi == null) return;
+        pressedNotes.delete(midi);
+        noteOff(midi);
+      });
+
+      document
+        .getElementById("keyboard")
+        .addEventListener("pointerout", (e) => {
+          const midi = midiFromEvent(e);
+          if (midi != null && pressedNotes.has(midi)) {
+            pressedNotes.delete(midi);
+            noteOff(midi);
+          }
+        });
+
+      // ── Computer keyboard shortcuts (C4=z, D4=x, E4=c, F4=v, G4=b, A4=n, B4=m) ──
+      const KEY_MAP = {
+        z: 60,
+        s: 61,
+        x: 62,
+        d: 63,
+        c: 64,
+        v: 65,
+        g: 66,
+        b: 67,
+        h: 68,
+        n: 69,
+        j: 70,
+        m: 71,
+      };
+      const heldKeys = new Set();
+      document.addEventListener("keydown", (e) => {
+        if (e.repeat || !KEY_MAP[e.key]) return;
+        heldKeys.add(e.key);
+        noteOn(KEY_MAP[e.key]);
+      });
+      document.addEventListener("keyup", (e) => {
+        if (!KEY_MAP[e.key]) return;
+        heldKeys.delete(e.key);
+        noteOff(KEY_MAP[e.key]);
+      });
+
+      // ── Volume ────────────────────────────────────────────────────────────────────
+      document.getElementById("volume").addEventListener("input", (e) => {
+        if (gainNode)
+          gainNode.gain.setTargetAtTime(
+            Number(e.target.value),
+            audioCtx.currentTime,
+            0.01,
+          );
+      });
+
+      // ── Audio init ────────────────────────────────────────────────────────────────
+      function setStatus(text, cls = "") {
+        const el = document.getElementById("status");
+        el.textContent = text;
+        el.className = cls;
+      }
+
+      function formatErrorPayload(errLike) {
+        if (!errLike) return "Unknown error";
+        if (typeof errLike === "string") return errLike;
+
+        const lines = [];
+        if (errLike.name || errLike.message) {
+          lines.push(
+            [errLike.name, errLike.message].filter(Boolean).join(": "),
+          );
+        } else if (errLike.toString) {
+          lines.push(String(errLike.toString));
+        }
+
+        if (errLike.stack) {
+          lines.push(errLike.stack);
+        }
+
+        if (errLike.cause) {
+          lines.push("Cause: " + formatErrorPayload(errLike.cause));
+        }
+
+        if (errLike.decodedException) {
+          if (Array.isArray(errLike.decodedException)) {
+            lines.push(
+              "C++ exception: " +
+                errLike.decodedException.filter(Boolean).join(": "),
+            );
+          } else {
+            lines.push("C++ exception: " + String(errLike.decodedException));
+          }
+        }
+
+        if (errLike.raw) {
+          try {
+            lines.push("Raw: " + JSON.stringify(errLike.raw));
+          } catch {
+            // Ignore non-stringifiable payloads.
+          }
+        }
+
+        if (errLike.details) {
+          lines.push("Details: " + formatErrorPayload(errLike.details));
+        }
+
+        if (
+          errLike.availableMethods &&
+          Array.isArray(errLike.availableMethods)
+        ) {
+          lines.push("Methods: " + errLike.availableMethods.join(", "));
+        }
+
+        if (errLike.processMethod) {
+          lines.push("Process method: " + String(errLike.processMethod));
+        }
+
+        if (errLike.valueType) {
+          lines.push("Process method type: " + String(errLike.valueType));
+        }
+
+        if (lines.length === 0) {
+          try {
+            return JSON.stringify(errLike);
+          } catch {
+            return String(errLike);
+          }
+        }
+
+        return lines.join(" | ");
+      }
+
+      document
+        .getElementById("btn-start")
+        .addEventListener("click", async () => {
+          const btn = document.getElementById("btn-start");
+          btn.disabled = true;
+          setStatus("Starting…");
+          setMeter("Meter: starting audio context...");
+
+          try {
+            // 1. Audio context
+            audioCtx = new AudioContext({ sampleRate: 44100 });
+            if (audioCtx.state === "suspended") await audioCtx.resume();
+            setMeter(`Meter: audio context ${audioCtx.state}`);
+
+            // 2. Gain node
+            gainNode = audioCtx.createGain();
+            gainNode.gain.value = Number(
+              document.getElementById("volume").value,
+            );
+            gainNode.connect(audioCtx.destination);
+
+            // 3. Audio worklet
+            setStatus("Loading Surge WASM…");
+            setMeter("Meter: loading worklet module...");
+            await audioCtx.audioWorklet.addModule(WORKLET_URL, {
+              type: "module",
+            });
+            setMeter("Meter: worklet module loaded");
+
+            worklet = new AudioWorkletNode(audioCtx, PROCESSOR_NAME, {
+              outputChannelCount: [2],
+            });
+            setMeter("Meter: processor node created");
+            worklet.connect(gainNode);
+            worklet.addEventListener("processorerror", () => {
+              setStatus("Error: worklet processor crashed", "error");
+              setMeter("Meter: processorerror");
+            });
+
+            // 4. Init Surge inside the worklet
+            worklet.port.onmessage = ({ data }) => {
+              workletMessages++;
+              if (data.type === "ready") {
+                surgeReady = true;
+                document.getElementById("version").textContent = data.version;
+                setStatus(
+                  "Ready — play notes below or use Z/X/C/D/V/G/B keyboard",
+                  "ready",
+                );
+                if (data.processMethod) {
+                  setMeter(`Meter: synth ready (method=${data.processMethod})`);
+                } else {
+                  setMeter("Meter: synth ready, awaiting audio blocks...");
+                }
+                document.getElementById("keyboard").hidden = false;
+                document.getElementById("controls").hidden = false;
+                btn.hidden = true;
+              } else if (data.type === "alive") {
+                setMeter("Meter: processor alive, waiting for init...");
+              } else if (data.type === "init_received") {
+                setMeter("Meter: init received in processor");
+              } else if (data.type === "process_alive") {
+                if (data.ready) {
+                  setMeter(
+                    "Meter: audio blocks running (awaiting peak update)...",
+                  );
+                } else {
+                  setMeter("Meter: processor running before synth init");
+                }
+              } else if (data.type === "meter") {
+                // Debug telemetry: confirms synth output is non-zero.
+                lastPeak = Number(data.peak || 0);
+                meterMessages++;
+                console.log("[worklet meter peak]", data.peak);
+                const peakDb =
+                  lastPeak > 0
+                    ? (20 * Math.log10(lastPeak)).toFixed(1)
+                    : "-inf";
+                if (data.pending) {
+                  setMeter(
+                    `Meter: waiting for synth init (msgs=${meterMessages})`,
+                  );
+                } else {
+                  setMeter(`Meter: ${peakDb} dBFS (msgs=${meterMessages})`);
+                }
+                if (surgeReady) {
+                  setStatus(`Ready — output peak ${peakDb} dBFS`, "ready");
+                }
+              } else if (data.type === "log") {
+                if (data.level === "error") {
+                  console.error("[worklet]", data.text);
+                } else {
+                  console.log("[worklet]", data.text);
+                }
+              } else if (data.type === "error") {
+                const full = formatErrorPayload(
+                  data.error || data.message || data,
+                );
+                console.error("Worklet init error:", data);
+                setStatus("Error: " + full, "error");
+                setMeter("Meter: worklet error (see status)");
+                btn.disabled = false;
+              }
+            };
+
+            const wasmUrl = new URL("./surge-wasm.wasm", window.location.href)
+              .href;
+            worklet.port.postMessage({ type: "init", wasmUrl });
+            setStatus("Initialising Surge…");
+            setMeter("Meter: init sent, waiting for worklet...");
+
+            setTimeout(() => {
+              if (workletMessages === 0) {
+                setMeter("Meter: no worklet messages after 2s");
+              }
+            }, 2000);
+          } catch (err) {
+            console.error(err);
+            setStatus("Failed: " + formatErrorPayload(err), "error");
+            setMeter("Meter: startup failed (see status)");
+            btn.disabled = false;
+          }
+        });
+
+      // ── Setup ─────────────────────────────────────────────────────────────────────
+      buildKeyboard();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,320 @@
+/**
+ * surge-worklet.js — AudioWorklet processor for Surge XT WASM.
+ *
+ * Registration
+ * ------------
+ *   await audioCtx.audioWorklet.addModule('surge-worklet.js', { type: 'module' });
+ *   const node = new AudioWorkletNode(audioCtx, 'surge-processor');
+ *   node.connect(audioCtx.destination);
+ *   node.port.postMessage({ type: 'init' });
+ *
+ * Message protocol  (main thread → worklet)
+ * -----------------------------------------
+ *   { type: 'init' }
+ *       Instantiate the Surge WASM module. Responds with { type: 'ready', version }.
+ *
+ *   { type: 'note_on',  note: <0..127>, vel: <0..127> }
+ *   { type: 'note_off', note: <0..127> }
+ *   { type: 'all_notes_off' }
+ *
+ * Message protocol  (worklet → main thread)
+ * -----------------------------------------
+ *   { type: 'ready',  version: string }
+ *   { type: 'error',  message: string }
+ *
+ * Audio
+ * -----
+ * Surge processes audio in blocks of BLOCK_SIZE (default 32 samples).
+ * The AudioWorklet callback fills 128 samples at a time, so process() is
+ * called 4 times per callback (128 / 32 = 4). Output is stereo.
+ */
+
+import SurgeModule from "./surge-wasm.js?v=20260407u";
+
+function ensurePerformanceNow() {
+  if (
+    typeof globalThis.performance !== "undefined" &&
+    typeof globalThis.performance.now === "function"
+  ) {
+    return;
+  }
+
+  const origin = Date.now();
+  globalThis.performance = {
+    timeOrigin: origin,
+    now: () => Date.now() - origin,
+  };
+}
+
+function ensureWorkerRuntimeShape() {
+  // Some embedded worklet runtimes don't expose WorkerGlobalScope; Emscripten
+  // then mis-detects the environment as "shell".
+  if (typeof globalThis.WorkerGlobalScope === "undefined") {
+    globalThis.WorkerGlobalScope = function WorkerGlobalScope() {};
+  }
+
+  // Provide a weak fallback if crypto is absent so random_get doesn't crash.
+  if (
+    (typeof globalThis.crypto === "undefined" ||
+      typeof globalThis.crypto.getRandomValues !== "function") &&
+    typeof Uint8Array !== "undefined"
+  ) {
+    globalThis.crypto = {
+      getRandomValues: (view) => {
+        for (let i = 0; i < view.length; i++) {
+          view[i] = Math.floor(Math.random() * 256);
+        }
+        return view;
+      },
+    };
+  }
+}
+
+function serializeError(err) {
+  if (err == null) {
+    return { message: "Unknown error" };
+  }
+
+  const out = {
+    type: typeof err,
+    name: err.name || null,
+    message: err.message || String(err),
+    stack: err.stack || null,
+    toString: (() => {
+      try {
+        return String(err);
+      } catch {
+        return "<unstringifiable>";
+      }
+    })(),
+  };
+
+  if (err.cause) {
+    out.cause = serializeError(err.cause);
+  }
+
+  if (typeof err === "object") {
+    try {
+      out.keys = Object.keys(err);
+      out.raw = JSON.parse(JSON.stringify(err));
+    } catch {
+      // Ignore non-serializable structures.
+    }
+  }
+
+  return out;
+}
+
+class SurgeProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this._surge = null;
+    this._blockSize = 32; // overwritten once module resolves
+    this._meterFrames = 0;
+    this._meterPeak = 0;
+    this._processFrames = 0;
+    this._processErrorSent = false;
+    this.port.onmessage = ({ data }) => this._onMessage(data);
+    this.port.postMessage({ type: "alive" });
+  }
+
+  _onMessage(msg) {
+    switch (msg.type) {
+      case "init": {
+        this.port.postMessage({ type: "init_received" });
+        const wasmUrl = msg.wasmUrl || "surge-wasm.wasm";
+
+        // Some embedded worklet environments do not expose performance.now().
+        // Emscripten uses it very early during module startup.
+        ensureWorkerRuntimeShape();
+        ensurePerformanceNow();
+
+        // 'sampleRate' is the AudioWorklet global — no AudioContext needed here.
+        SurgeModule({
+          // In some AudioWorklet environments, URL/import.meta helpers are missing.
+          // Accept an absolute URL from the main thread and use it directly.
+          locateFile: (path) => {
+            if (path.endsWith(".wasm")) {
+              return wasmUrl;
+            }
+            return path;
+          },
+
+          printErr: (text) => {
+            this.port.postMessage({
+              type: "log",
+              level: "error",
+              text: String(text),
+            });
+          },
+
+          onAbort: (reason) => {
+            this.port.postMessage({
+              type: "error",
+              error: serializeError(reason),
+            });
+          },
+        })
+          .then((M) => {
+            try {
+              this._surge = M.createSurge(sampleRate);
+
+              if (typeof this._surge.process !== "function") {
+                const proto = Object.getPrototypeOf(this._surge);
+                const methods = proto
+                  ? Object.getOwnPropertyNames(proto).filter(
+                      (name) => typeof this._surge[name] === "function",
+                    )
+                  : [];
+                this.port.postMessage({
+                  type: "error",
+                  error: {
+                    message: "No callable process method found on Surge object",
+                    availableMethods: methods,
+                  },
+                });
+                this._surge = null;
+                return;
+              }
+
+              this._blockSize = this._surge.getBlockSize();
+              this.port.postMessage({
+                type: "ready",
+                version: this._surge.getVersion(),
+              });
+            } catch (err) {
+              const payload = serializeError(err);
+
+              if (
+                err &&
+                typeof err === "object" &&
+                "excPtr" in err &&
+                typeof M.getExceptionMessage === "function"
+              ) {
+                try {
+                  payload.decodedException = M.getExceptionMessage(err.excPtr);
+                } catch (decodeErr) {
+                  payload.decodeError = serializeError(decodeErr);
+                }
+              }
+
+              this.port.postMessage({
+                type: "error",
+                error: payload,
+              });
+            }
+          })
+          .catch((err) => {
+            this.port.postMessage({
+              type: "error",
+              error: serializeError(err),
+            });
+          });
+        break;
+      }
+
+      case "note_on":
+        if (this._surge) {
+          this._surge.playNote(0, msg.note, msg.vel == null ? 100 : msg.vel, 0);
+        }
+        this.port.postMessage({
+          type: "log",
+          level: "info",
+          text: `note_on ${msg.note}`,
+        });
+        break;
+
+      case "note_off":
+        if (this._surge) {
+          this._surge.releaseNote(0, msg.note, 0);
+        }
+        this.port.postMessage({
+          type: "log",
+          level: "info",
+          text: `note_off ${msg.note}`,
+        });
+        break;
+
+      case "all_notes_off":
+        if (this._surge) {
+          this._surge.allNotesOff();
+        }
+        break;
+    }
+  }
+
+  /**
+   * Called by the audio thread ~344 times/sec at 44.1 kHz.
+   * Must not allocate or block.
+   */
+  process(_inputs, outputs) {
+    try {
+      this._processFrames++;
+      if (this._processFrames >= 30) {
+        this.port.postMessage({ type: "process_alive", ready: !!this._surge });
+        this._processFrames = 0;
+      }
+
+      if (!this._surge) {
+        // Emit a heartbeat meter so UI can verify the worklet callback is running.
+        this._meterFrames++;
+        if (this._meterFrames >= 30) {
+          this.port.postMessage({ type: "meter", peak: 0, pending: true });
+          this._meterFrames = 0;
+          this._meterPeak = 0;
+        }
+        return true; // output silence until ready
+      }
+
+      const outL = outputs[0][0]; // left channel  (Float32Array, length 128)
+      const outR = outputs[0][1] ?? outputs[0][0]; // right; fall back to mono
+      const chunkSize = outL.length; // 128 in typical implementations
+
+      for (let offset = 0; offset < chunkSize; offset += this._blockSize) {
+        this._surge.process();
+
+        // typed_memory_view: direct view into WASM heap — must read before next process()
+        const srcL = this._surge.getOutputLeft();
+        const srcR = this._surge.getOutputRight();
+        const n = Math.min(this._blockSize, chunkSize - offset);
+        for (let i = 0; i < n; i++) {
+          const l = srcL[i];
+          const r = srcR[i];
+          outL[offset + i] = l;
+          outR[offset + i] = r;
+          const m = Math.max(Math.abs(l), Math.abs(r));
+          if (m > this._meterPeak) this._meterPeak = m;
+        }
+      }
+
+      this._meterFrames++;
+      if (this._meterFrames >= 30) {
+        this.port.postMessage({
+          type: "meter",
+          peak: this._meterPeak,
+          pending: false,
+        });
+        this._meterFrames = 0;
+        this._meterPeak = 0;
+      }
+
+      return true; // keep node alive
+    } catch (err) {
+      if (!this._processErrorSent) {
+        this._processErrorSent = true;
+        this.port.postMessage({
+          type: "error",
+          error: {
+            message: "process() failed",
+            details: serializeError(err),
+          },
+        });
+      }
+
+      // Keep node alive to preserve diagnostics channel.
+      return true;
+    }
+  }
+}
+
+registerProcessor("surge-processor", SurgeProcessor);
