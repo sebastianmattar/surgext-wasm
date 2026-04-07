@@ -212,13 +212,79 @@ class SurgeWasm : public SurgeSynthesizer
 
     // Parameters ----------------------------------------------------------
     // Set a parameter by its synth-side integer ID (0-indexed).
-    // value01 is normalised 0..1. Use the surgepy patch inspector or the
-    // Python bindings to discover parameter IDs.
+    // value01 is normalised 0..1.
     void setParamById(int synthSideId, float value01)
     {
         SurgeSynthesizer::ID id;
         if (fromSynthSideId(synthSideId, id))
             setParameter01(id, value01);
+    }
+
+    // Read a parameter's normalised value (0..1) by synth-side ID.
+    float getParameter01JS(int synthSideId) const
+    {
+        if (synthSideId >= 0 && synthSideId < (int)storage.getPatch().param_ptr.size())
+        {
+            auto *p = storage.getPatch().param_ptr[synthSideId];
+            if (p)
+                return p->get_value_f01();
+        }
+        return 0.f;
+    }
+
+    // Return all parameter metadata as JSON.
+    // Each entry: { "id": <synthSideId>, "ui": "<connector id>",
+    //               "name": "<full name>", "val": <0..1>, "vt": "float"|"int"|"bool" }
+    std::string getParamListJSON() const
+    {
+        std::string r = "[";
+        bool first = true;
+        for (int i = 0; i < n_total_params; ++i)
+        {
+            auto *p = storage.getPatch().param_ptr[i];
+            if (!p)
+                continue;
+
+            // Build ui_identifier (connector ID)
+            std::string ui(p->ui_identifier);
+            // Skip params without a connector ID
+            if (ui.empty())
+                continue;
+
+            if (!first)
+                r += ",";
+            first = false;
+
+            // Escape strings for JSON
+            auto escape = [](const std::string &s) {
+                std::string out;
+                for (char c : s)
+                {
+                    if (c == '"')
+                        out += "\\\"";
+                    else if (c == '\\')
+                        out += "\\\\";
+                    else
+                        out += c;
+                }
+                return out;
+            };
+
+            std::string name = p->get_full_name();
+            const char *vt = "float";
+            if (p->valtype == vt_int)
+                vt = "int";
+            else if (p->valtype == vt_bool)
+                vt = "bool";
+
+            r += "{\"id\":" + std::to_string(i);
+            r += ",\"ui\":\"" + escape(ui) + "\"";
+            r += ",\"name\":\"" + escape(name) + "\"";
+            r += ",\"val\":" + std::to_string(p->get_value_f01());
+            r += ",\"vt\":\"" + std::string(vt) + "\"}";
+        }
+        r += "]";
+        return r;
     }
 
     // DSP -----------------------------------------------------------------
@@ -296,6 +362,8 @@ EMSCRIPTEN_BINDINGS(surge_wasm)
         .function("getCurrentCategoryIndex",&SurgeWasm::getCurrentCategoryIndex)
         .function("getPatchCount",      &SurgeWasm::getPatchCount)
         .function("setParamById",       &SurgeWasm::setParamById)
+        .function("getParameter01",    &SurgeWasm::getParameter01JS)
+        .function("getParamListJSON",  &SurgeWasm::getParamListJSON)
         // Metadata
         .function("getVersion",     &SurgeWasm::getVersion)
         .function("getBlockSize",   &SurgeWasm::getBlockSize);

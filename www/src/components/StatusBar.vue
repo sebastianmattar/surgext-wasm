@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { engineState, startEngine, setVolume } from '@/engine/surge-engine'
-import { useKeyboard } from '@/engine/keyboard'
+import { useKeyboard } from "@/engine/keyboard";
+import { engineState, setVolume, startEngine } from "@/engine/surge-engine";
 
-const { octave, velocity } = useKeyboard()
+const { octave, velocity } = useKeyboard();
 </script>
 
 <template>
@@ -47,7 +47,9 @@ const { octave, velocity } = useKeyboard()
     </div>
 
     <!-- Version -->
-    <div v-if="engineState.version" class="version">{{ engineState.version }}</div>
+    <div v-if="engineState.version" class="version">
+      {{ engineState.version }}
+    </div>
   </div>
 </template>
 
@@ -96,8 +98,12 @@ const { octave, velocity } = useKeyboard()
   color: #1a1a1f;
   cursor: pointer;
 }
-.btn-start:hover { opacity: 0.88; }
-.btn-start:active { transform: scale(0.97); }
+.btn-start:hover {
+  opacity: 0.88;
+}
+.btn-start:active {
+  transform: scale(0.97);
+}
 
 .controls-row {
   display: flex;

@@ -283,6 +283,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
                 patchCount: this._surge.getPatchCount(),
                 categories: this._surge.getCategoryListJSON(),
                 patches: this._surge.getPatchListJSON(),
+                params: this._surge.getParamListJSON(),
                 currentPatchIndex: this._surge.getCurrentPatchIndex(),
                 currentPatchName: this._surge.getCurrentPatchName(),
               });
@@ -383,6 +384,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
             type: "patch_loaded",
             index: msg.index,
             name: this._surge.getCurrentPatchName(),
+            params: this._surge.getParamListJSON(),
           });
         }
         break;
@@ -395,13 +397,27 @@ class SurgeProcessor extends AudioWorkletProcessor {
             type: "patch_loaded",
             index: this._surge.getCurrentPatchIndex(),
             name: this._surge.getCurrentPatchName(),
+            params: this._surge.getParamListJSON(),
           });
         }
         break;
 
       case "set_param":
-        if (this._surge && typeof msg.id === "number" && typeof msg.value === "number") {
+        if (
+          this._surge &&
+          typeof msg.id === "number" &&
+          typeof msg.value === "number"
+        ) {
           this._surge.setParamById(msg.id, msg.value);
+        }
+        break;
+
+      case "get_params":
+        if (this._surge) {
+          this.port.postMessage({
+            type: "params",
+            params: this._surge.getParamListJSON(),
+          });
         }
         break;
     }

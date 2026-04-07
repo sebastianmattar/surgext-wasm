@@ -1,19 +1,18 @@
 <script setup lang="ts">
+import { engineState, setParam } from '@/engine/surge-engine'
+import { WINDOW } from '@/layout'
 import { ref } from 'vue'
-import SurgeLayout from './components/SurgeLayout.vue'
-import StatusBar from './components/StatusBar.vue'
 import PatchBrowser from './components/PatchBrowser.vue'
 import PianoKeyboard from './components/PianoKeyboard.vue'
-import { WINDOW } from '@/layout'
-import { engineState } from '@/engine/surge-engine'
+import StatusBar from './components/StatusBar.vue'
+import SurgeLayout from './components/SurgeLayout.vue'
 
 const showOutlines = ref(false)
 const showPlaceholders = ref(false)
 const zoom = ref(1)
 
 function onControlChange(id: string, value: number) {
-  // TODO: map connector string id → synthSideId once the WASM API exposes param metadata
-  console.debug('[control]', id, value)
+  setParam(id, value)
 }
 </script>
 

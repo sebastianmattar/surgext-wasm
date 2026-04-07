@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import type { Connector, Position, Size } from '@/layout'
-import { getSvgUrl } from '@/assets/svg-registry'
-import { ref, computed, onMounted } from 'vue'
+import { getSvgUrl } from '@/assets/svg-registry';
+import type { Connector, Position, Size } from '@/layout';
+import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
   connector: Connector
@@ -23,6 +23,11 @@ const frameH = props.size.h
 const cols = props.connector.cols || 1
 const totalFrames = props.connector.frames || 1
 const localFrame = ref(props.frame ?? 0)
+
+// Sync with external prop changes (e.g. patch load)
+watch(() => props.frame, (v) => {
+  if (v != null) localFrame.value = v
+})
 
 const currentFrame = computed(() => localFrame.value)
 const frameCol = computed(() => currentFrame.value % cols)

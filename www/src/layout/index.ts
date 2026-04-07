@@ -1,8 +1,8 @@
-export { CONNECTORS, WINDOW, SLIDER_DIMS } from './connectors'
-export type { Connector, ControlType, SliderDims, Position, Size } from './types'
+export { CONNECTORS, SLIDER_DIMS, WINDOW } from './connectors'
+export type { Connector, ControlType, Position, Size, SliderDims } from './types'
 
-import type { Connector, Position, Size } from './types'
 import { CONNECTORS, SLIDER_DIMS } from './connectors'
+import type { Connector, Position, Size } from './types'
 
 /** Build a lookup map from connector id → connector */
 export function buildConnectorMap(): Map<string, Connector> {

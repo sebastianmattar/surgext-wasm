@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { Connector, Position, Size } from '@/layout'
+import type { Connector, Position, Size } from '@/layout';
 
 const TYPE_COLORS: Record<string, string> = {
   Slider: '#4488ff',

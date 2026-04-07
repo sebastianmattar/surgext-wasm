@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import type { Connector, Position } from '@/layout'
-import { SLIDER_DIMS } from '@/layout'
-import { getSvgUrl } from '@/assets/svg-registry'
-import { ref, onMounted, computed } from 'vue'
+import { getSvgUrl } from '@/assets/svg-registry';
+import type { Connector, Position } from '@/layout';
+import { SLIDER_DIMS } from '@/layout';
+import { computed, onMounted, ref, watch } from 'vue';
 
 const props = defineProps<{
   connector: Connector
@@ -23,6 +23,11 @@ const naturalW = ref(0)
 const naturalH = ref(0)
 const localValue = ref(props.value ?? 0.5)
 const dragging = ref(false)
+
+// Sync with external prop changes (e.g. patch load), but not during drag
+watch(() => props.value, (v) => {
+  if (v != null && !dragging.value) localValue.value = v
+})
 
 
 onMounted(() => {

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed } from 'vue'
-import { CONNECTORS, WINDOW, buildConnectorMap, resolvePosition, resolveSize } from '@/layout'
 import { getSvgUrl } from '@/assets/svg-registry'
-import SvgControl from './SvgControl.vue'
-import SliderControl from './SliderControl.vue'
-import PlaceholderControl from './PlaceholderControl.vue'
+import { engineState } from '@/engine/surge-engine'
+import { CONNECTORS, WINDOW, buildConnectorMap, resolvePosition, resolveSize } from '@/layout'
+import { computed } from 'vue'
 import ControlLegend from './ControlLegend.vue'
+import PlaceholderControl from './PlaceholderControl.vue'
+import SliderControl from './SliderControl.vue'
+import SvgControl from './SvgControl.vue'
 
 defineProps<{
   showOutlines?: boolean
@@ -29,12 +30,32 @@ const controls = computed(() =>
     }))
 )
 
+/** Get current normalised param value for a connector. */
+function paramVal(id: string): number | undefined {
+  return engineState.params.get(id)?.val
+}
+
+/** Convert normalised 0..1 param value to a frame index. */
+function valToFrame(val: number | undefined, totalFrames: number): number {
+  if (val == null || totalFrames <= 1) return 0
+  return Math.round(val * (totalFrames - 1))
+}
+
+/** Convert frame index back to normalised 0..1 value. */
+function frameToVal(frame: number, totalFrames: number): number {
+  if (totalFrames <= 1) return 0
+  return frame / (totalFrames - 1)
+}
+
 function onSliderChange(id: string, value: number) {
   emit('controlChange', id, value)
 }
 
 function onSvgChange(id: string, frame: number) {
-  emit('controlChange', id, frame)
+  // Find the connector to get totalFrames for value conversion
+  const c = CONNECTORS.find(c => c.id === id)
+  const totalFrames = c?.frames || 1
+  emit('controlChange', id, frameToVal(frame, totalFrames))
 }
 </script>
 
@@ -70,6 +91,7 @@ function onSvgChange(id: string, frame: number) {
         v-if="connector.type === 'Slider'"
         :connector="connector"
         :pos="pos"
+        :value="paramVal(connector.id)"
         @change="onSliderChange"
       />
       <SvgControl
@@ -77,6 +99,7 @@ function onSvgChange(id: string, frame: number) {
         :connector="connector"
         :pos="pos"
         :size="size"
+        :frame="valToFrame(paramVal(connector.id), connector.frames || 1)"
         @change="onSvgChange"
       />
       <PlaceholderControl
