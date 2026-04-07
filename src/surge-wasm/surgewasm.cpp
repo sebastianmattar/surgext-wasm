@@ -103,19 +103,33 @@ class SurgeWasm : public SurgeSynthesizer
     void loadPatchByIndexJS(int idx)
     {
         if (idx >= 0 && idx < (int)storage.patch_list.size())
-            loadPatch(idx);
+        {
+            try
+            {
+                loadPatch(idx);
+            }
+            catch (const std::exception &e)
+            {
+                // Some patches (e.g. with non-ASCII filenames) can trigger
+                // filesystem errors in the Emscripten VFS. Swallow the error
+                // so the synth remains usable.
+            }
+        }
     }
 
     void jogPatchJS(bool increment)
     {
         jogPatch(increment, true);
-        // jogPatch only enqueues the load via patchid_queue; since
-        // audio_processing_active is true the queue isn't drained
-        // automatically. Drain it synchronously here.
         int q = patchid_queue.load();
         if (q >= 0)
         {
-            loadPatch(q);
+            try
+            {
+                loadPatch(q);
+            }
+            catch (const std::exception &)
+            {
+            }
             patchid_queue = -1;
         }
     }
@@ -125,7 +139,13 @@ class SurgeWasm : public SurgeSynthesizer
         int q = patchid_queue.load();
         if (q >= 0)
         {
-            loadPatch(q);
+            try
+            {
+                loadPatch(q);
+            }
+            catch (const std::exception &)
+            {
+            }
             patchid_queue = -1;
         }
     }
@@ -231,7 +251,20 @@ SurgeWasm *createSurge(float sampleRate)
     s->time_data.timeSigNumerator = 4;
     s->time_data.timeSigDenominator = 4;
     s->resetStateFromTimeData();
-    s->processAudioThreadOpsWhenAudioEngineUnavailable(true);
+
+    // processAudioThreadOpsWhenAudioEngineUnavailable triggers the PatchDB scan
+    // which calls last_write_time on every factory patch.  Emscripten's VFS can
+    // fail on filenames with non-ASCII characters (e.g. µcomputer.fxp), so guard
+    // against filesystem_error here to keep the synth usable.
+    try
+    {
+        s->processAudioThreadOpsWhenAudioEngineUnavailable(true);
+    }
+    catch (const std::exception &)
+    {
+        // Patch database may be incomplete but the synth is still functional.
+    }
+
     s->audio_processing_active = true;
     return s;
 }

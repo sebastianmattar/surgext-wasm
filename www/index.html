@@ -243,6 +243,7 @@
     <div class="control-row" id="controls" hidden>
       <label for="volume">Volume</label>
       <input type="range" id="volume" min="0" max="1" step="0.01" value="0.7" />
+      <span id="kbd-info" style="margin-left: 12px; font-size: 0.75rem; opacity: 0.5">Oct 3  Vel 100</span>
     </div>
 
     <div id="keyboard" hidden></div>
@@ -264,9 +265,9 @@
       const WORKLET_URL = "surge-worklet.js?v=20260407z1";
       const PROCESSOR_NAME = "surge-processor";
 
-      // Two octaves: C3 (MIDI 48) through B4 (MIDI 71)
-      const START_MIDI = 48;
-      const OCTAVES = 2;
+      // Three octaves: C2 (MIDI 36) through B4 (MIDI 71)
+      const START_MIDI = 36;
+      const OCTAVES = 3;
 
       // White key left position (px) within one octave of width = 7 × KEY_W
       const KEY_W = 34; // white key width
@@ -341,9 +342,9 @@
       }
 
       // ── MIDI helpers ──────────────────────────────────────────────────────────────
-      function noteOn(midi) {
+      function noteOn(midi, vel) {
         if (!surgeReady) return;
-        worklet.port.postMessage({ type: "note_on", note: midi, vel: 100 });
+        worklet.port.postMessage({ type: "note_on", note: midi, vel: vel != null ? vel : 100 });
         const key = document.querySelector(`[data-midi="${midi}"]`);
         if (key) key.classList.add("active");
       }
@@ -391,31 +392,81 @@
           }
         });
 
-      // ── Computer keyboard shortcuts (C4=z, D4=x, E4=c, F4=v, G4=b, A4=n, B4=m) ──
-      const KEY_MAP = {
-        z: 60,
-        s: 61,
-        x: 62,
-        d: 63,
-        c: 64,
-        v: 65,
-        g: 66,
-        b: 67,
-        h: 68,
-        n: 69,
-        j: 70,
-        m: 71,
+      // ── Ableton-style computer MIDI keyboard ────────────────────────────────────
+      // Bottom row (white keys): A S D F G H J K L ; (C through D+octave)
+      // Top row (black keys):    W E   T Y U   O P  (sharps/flats)
+      // Z / X = octave down / up        C / V = velocity down / up
+      const NOTE_OFFSETS = {
+        a: 0,  w: 1,  s: 2,  e: 3,  d: 4,         // C C# D D# E
+        f: 5,  t: 6,  g: 7,  y: 8,  h: 9,  u: 10, // F F# G G# A A#
+        j: 11, k: 12, o: 13, l: 14, p: 15,         // B C  C# D  D#
       };
+      let kbdOctave = 3;    // C3 = MIDI 48
+      let kbdVelocity = 100;
       const heldKeys = new Set();
+
+      function midiForKey(key) {
+        const offset = NOTE_OFFSETS[key];
+        if (offset == null) return null;
+        return (kbdOctave + 1) * 12 + offset; // octave+1 because MIDI C3 = 48
+      }
+
+      function updateOctaveDisplay() {
+        const el = document.getElementById("kbd-info");
+        if (el) el.textContent = `Oct ${kbdOctave}  Vel ${kbdVelocity}`;
+      }
+
       document.addEventListener("keydown", (e) => {
-        if (e.repeat || !KEY_MAP[e.key]) return;
-        heldKeys.add(e.key);
-        noteOn(KEY_MAP[e.key]);
+        if (e.repeat) return;
+        // Don't intercept keys when a form element has focus
+        const tag = e.target.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+        const k = e.key.toLowerCase();
+
+        // Octave shift
+        if (k === "z") {
+          e.preventDefault();
+          kbdOctave = Math.max(-2, kbdOctave - 1);
+          updateOctaveDisplay();
+          return;
+        }
+        if (k === "x") {
+          e.preventDefault();
+          kbdOctave = Math.min(8, kbdOctave + 1);
+          updateOctaveDisplay();
+          return;
+        }
+        // Velocity shift
+        if (k === "c") {
+          e.preventDefault();
+          kbdVelocity = Math.max(1, kbdVelocity - 20);
+          updateOctaveDisplay();
+          return;
+        }
+        if (k === "v") {
+          e.preventDefault();
+          kbdVelocity = Math.min(127, kbdVelocity + 20);
+          updateOctaveDisplay();
+          return;
+        }
+
+        const midi = midiForKey(k);
+        if (midi == null || midi > 127) return;
+        e.preventDefault();
+        if (heldKeys.has(k)) return;
+        heldKeys.add(k);
+        noteOn(midi, kbdVelocity);
       });
+
       document.addEventListener("keyup", (e) => {
-        if (!KEY_MAP[e.key]) return;
-        heldKeys.delete(e.key);
-        noteOff(KEY_MAP[e.key]);
+        const tag = e.target.tagName;
+        if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+        const k = e.key.toLowerCase();
+        if (!heldKeys.has(k)) return;
+        heldKeys.delete(k);
+        const midi = midiForKey(k);
+        if (midi != null) noteOff(midi);
       });
 
       // ── Volume ────────────────────────────────────────────────────────────────────
@@ -426,6 +477,9 @@
             audioCtx.currentTime,
             0.01,
           );
+      });
+      document.getElementById("volume").addEventListener("change", (e) => {
+        e.target.blur();
       });
 
       // ── Audio init ────────────────────────────────────────────────────────────────
@@ -551,7 +605,7 @@
                 surgeReady = true;
                 document.getElementById("version").textContent = data.version;
                 setStatus(
-                  "Ready — play notes below or use Z/X/C/D/V/G/B keyboard",
+                  "Ready — play with A-L keys (Z/X octave, C/V velocity)",
                   "ready",
                 );
                 setMeter("Meter: synth ready, awaiting audio blocks...");
@@ -714,6 +768,7 @@
           if (!surgeReady || !worklet) return;
           const idx = Number(e.target.value);
           worklet.port.postMessage({ type: "load_patch", index: idx });
+          e.target.blur();
         });
 
       document.getElementById("btn-prev").addEventListener("click", () => {

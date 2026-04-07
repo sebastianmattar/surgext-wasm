@@ -88,6 +88,39 @@ function ensureWorkerRuntimeShape() {
       },
     };
   }
+
+  // TextDecoder / TextEncoder — absent in some AudioWorklet scopes.
+  if (typeof globalThis.TextDecoder === "undefined") {
+    globalThis.TextDecoder = class TextDecoder {
+      constructor(label = "utf-8") {
+        this.encoding = label;
+      }
+      decode(input) {
+        if (!input || input.length === 0) return "";
+        const bytes =
+          input instanceof Uint8Array ? input : new Uint8Array(input);
+        let result = "";
+        for (let i = 0; i < bytes.length; i++) {
+          result += String.fromCharCode(bytes[i]);
+        }
+        return result;
+      }
+    };
+  }
+  if (typeof globalThis.TextEncoder === "undefined") {
+    globalThis.TextEncoder = class TextEncoder {
+      constructor() {
+        this.encoding = "utf-8";
+      }
+      encode(str) {
+        const buf = new Uint8Array(str.length);
+        for (let i = 0; i < str.length; i++) {
+          buf[i] = str.charCodeAt(i) & 0xff;
+        }
+        return buf;
+      }
+    };
+  }
 }
 
 function serializeError(err) {
@@ -220,7 +253,22 @@ class SurgeProcessor extends AudioWorkletProcessor {
             } catch (err) {
               const payload = serializeError(err);
 
+              // Native Wasm exceptions (-fwasm-exceptions) surface as
+              // WebAssembly.Exception; decode with getExceptionMessage if available.
               if (
+                typeof WebAssembly !== "undefined" &&
+                typeof WebAssembly.Exception !== "undefined" &&
+                err instanceof WebAssembly.Exception &&
+                typeof M.getExceptionMessage === "function"
+              ) {
+                try {
+                  const decoded = M.getExceptionMessage(err);
+                  payload.decodedException = decoded;
+                  payload.message = Array.isArray(decoded) ? decoded.join(": ") : String(decoded);
+                } catch (decodeErr) {
+                  payload.decodeError = serializeError(decodeErr);
+                }
+              } else if (
                 err &&
                 typeof err === "object" &&
                 "excPtr" in err &&
@@ -240,9 +288,20 @@ class SurgeProcessor extends AudioWorkletProcessor {
             }
           })
           .catch((err) => {
+            const payload = serializeError(err);
+
+            // Native Wasm exceptions (-fwasm-exceptions)
+            if (
+              typeof WebAssembly !== "undefined" &&
+              typeof WebAssembly.Exception !== "undefined" &&
+              err instanceof WebAssembly.Exception
+            ) {
+              payload.message = "WebAssembly.Exception during module init (C++ exception)";
+            }
+
             this.port.postMessage({
               type: "error",
-              error: serializeError(err),
+              error: payload,
             });
           });
         break;

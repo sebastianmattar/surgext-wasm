@@ -72,17 +72,17 @@ target_link_options(${PROJECT_NAME} PRIVATE
   # Assertions: level 2 for Debug, disabled for Release (saves significant code size).
   "-sASSERTIONS=$<IF:$<CONFIG:Release>,0,2>"
 
-  # Generate JS compatible with older embedded Chromium runtimes.
-  "-sMIN_CHROME_VERSION=80"
-  "-sMIN_FIREFOX_VERSION=68"
-  "-sLEGACY_VM_SUPPORT=1"
+  # Minimum browser versions — must be high enough for Wasm exceptions & SIMD128.
+  # Chrome 95+, Firefox 100+, Safari 15.2+ all support these features.
+  "-sMIN_CHROME_VERSION=95"
+  "-sMIN_FIREFOX_VERSION=100"
 
   # Target browser main thread and worker/worklet environments.
   "-sENVIRONMENT=web,worker"
 
-  # Expose heap utilities needed at runtime.  Debug-only helpers are omitted in
-  # Release to allow Closure Compiler to eliminate more dead code.
-  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32"
+  # Expose heap utilities needed at runtime.
+  # getExceptionMessage is needed to decode native Wasm exceptions (-fwasm-exceptions).
+  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32,getExceptionMessage"
 )
 
 # Closure Compiler: minify the JS glue code in Release builds.

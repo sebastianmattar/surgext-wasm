@@ -74,6 +74,15 @@ echo ""
 # Configure
 # ---------------------------------------------------------------------------
 echo "── Configure ──────────────────────────────────────────────────────────"
+# Size-optimised flags for Release builds
+CMAKE_EXTRA_FLAGS=()
+if [[ "$BUILD_TYPE" == "Release" ]]; then
+  CMAKE_EXTRA_FLAGS+=(
+    -DCMAKE_C_FLAGS_RELEASE="-Oz -DNDEBUG -flto -fwasm-exceptions"
+    -DCMAKE_CXX_FLAGS_RELEASE="-Oz -DNDEBUG -flto -fwasm-exceptions"
+    -DCMAKE_EXE_LINKER_FLAGS_RELEASE="-Oz -flto"
+  )
+fi
 emcmake cmake -B"$BUILD_DIR" \
   -DCMAKE_BUILD_TYPE="$BUILD_TYPE" \
   -DSURGE_SKIP_JUCE_FOR_RACK=ON \
@@ -86,7 +95,8 @@ emcmake cmake -B"$BUILD_DIR" \
   -DSURGE_BUILD_TESTRUNNER=OFF \
   -DSURGE_SKIP_STANDALONE=ON \
   -DSURGE_SKIP_WERROR=ON \
-  -DZSTD_MULTITHREAD_SUPPORT=OFF
+  -DZSTD_MULTITHREAD_SUPPORT=OFF \
+  "${CMAKE_EXTRA_FLAGS[@]}"
 
 # ---------------------------------------------------------------------------
 # Build
@@ -125,6 +135,28 @@ if [[ -n "$ESBUILD_CMD" ]]; then
   echo "✅  Transpiled surge-wasm.js to ES2017 (legacy-safe syntax)"
 else
   echo "⚠️  esbuild not found; skipping JS downlevel transpile"
+fi
+
+# ---------------------------------------------------------------------------
+# Post-process WASM binary with wasm-opt (Binaryen)
+# ---------------------------------------------------------------------------
+# wasm-opt applies Binaryen's optimizer passes to shrink the binary further.
+# Install via: brew install binaryen  /  apt install binaryen  /  npm i -g binaryen
+if command -v wasm-opt >/dev/null 2>&1 && [[ "$BUILD_TYPE" == "Release" ]]; then
+  echo ""
+  echo "── Optimize WASM (wasm-opt) ─────────────────────────────────────────────"
+  WASM_SIZE_BEFORE=$(wc -c < "$PWD/www/surge-wasm.wasm" | tr -d ' ')
+  wasm-opt -Oz \
+    --enable-simd --enable-exception-handling --enable-bulk-memory \
+    --enable-mutable-globals --enable-sign-ext --enable-nontrapping-float-to-int \
+    "$PWD/www/surge-wasm.wasm" -o "$PWD/www/surge-wasm.wasm"
+  WASM_SIZE_AFTER=$(wc -c < "$PWD/www/surge-wasm.wasm" | tr -d ' ')
+  echo "✅  wasm-opt: ${WASM_SIZE_BEFORE} → ${WASM_SIZE_AFTER} bytes"
+else
+  if ! command -v wasm-opt >/dev/null 2>&1; then
+    echo "⚠️  wasm-opt not found; skipping WASM binary optimization"
+    echo "    Install: brew install binaryen  /  apt install binaryen"
+  fi
 fi
 
 # ---------------------------------------------------------------------------
