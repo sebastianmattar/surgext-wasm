@@ -233,7 +233,9 @@
 
     <div id="preset-bar" hidden>
       <button id="btn-prev" title="Previous patch">&laquo;</button>
-      <select id="patch-select"><option>Loading…</option></select>
+      <select id="patch-select">
+        <option>Loading…</option>
+      </select>
       <button id="btn-next" title="Next patch">&raquo;</button>
     </div>
     <div id="preset-name"></div>
@@ -259,7 +261,7 @@
 
     <script type="module">
       // ── Constants ─────────────────────────────────────────────────────────────────
-      const WORKLET_URL = "surge-worklet.js?v=20260407z";
+      const WORKLET_URL = "surge-worklet.js?v=20260407z1";
       const PROCESSOR_NAME = "surge-processor";
 
       // Two octaves: C3 (MIDI 48) through B4 (MIDI 71)
@@ -309,7 +311,7 @@
       let lastPeak = 0;
       let meterMessages = 0;
       let workletMessages = 0;
-      let patchList = [];    // [{name, cat}]
+      let patchList = []; // [{name, cat}]
       let categoryList = []; // [{name, id}]
 
       function setMeter(text) {
@@ -561,6 +563,15 @@
                   patchList = JSON.parse(data.patches || "[]");
                   categoryList = JSON.parse(data.categories || "[]");
                   buildPatchSelector(patchList, categoryList);
+                  // Select the initially loaded patch
+                  if (typeof data.currentPatchIndex === "number") {
+                    document.getElementById("patch-select").value =
+                      String(data.currentPatchIndex);
+                  }
+                  if (data.currentPatchName) {
+                    document.getElementById("preset-name").textContent =
+                      data.currentPatchName;
+                  }
                 } catch (e) {
                   console.warn("Failed to parse patch list", e);
                 }
@@ -632,9 +643,7 @@
               throw new Error(`WASM fetch failed: ${wasmResp.status}`);
             const wasmBinary = await wasmResp.arrayBuffer();
             const preloadData =
-              dataResp && dataResp.ok
-                ? await dataResp.arrayBuffer()
-                : null;
+              dataResp && dataResp.ok ? await dataResp.arrayBuffer() : null;
             setMeter("Meter: fetched, sending to worklet...");
             const transferables = [wasmBinary];
             if (preloadData) transferables.push(preloadData);
@@ -664,7 +673,7 @@
         sel.innerHTML = "";
 
         if (patches.length === 0) {
-          sel.innerHTML = '<option disabled>No patches found</option>';
+          sel.innerHTML = "<option disabled>No patches found</option>";
           return;
         }
 
@@ -699,11 +708,13 @@
         document.getElementById("preset-bar").hidden = false;
       }
 
-      document.getElementById("patch-select").addEventListener("change", (e) => {
-        if (!surgeReady || !worklet) return;
-        const idx = Number(e.target.value);
-        worklet.port.postMessage({ type: "load_patch", index: idx });
-      });
+      document
+        .getElementById("patch-select")
+        .addEventListener("change", (e) => {
+          if (!surgeReady || !worklet) return;
+          const idx = Number(e.target.value);
+          worklet.port.postMessage({ type: "load_patch", index: idx });
+        });
 
       document.getElementById("btn-prev").addEventListener("click", () => {
         if (!surgeReady || !worklet) return;

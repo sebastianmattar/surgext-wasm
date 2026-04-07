@@ -21,6 +21,19 @@ target_link_libraries(${PROJECT_NAME} PRIVATE surge::surge-common)
 target_compile_options(${PROJECT_NAME} PRIVATE -msimd128)
 
 # ---------------------------------------------------------------------------
+# Size optimizations for Release builds
+# ---------------------------------------------------------------------------
+if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "MinSizeRel")
+  # -Oz: optimize aggressively for size instead of speed
+  target_compile_options(${PROJECT_NAME} PRIVATE -Oz)
+  target_link_options(${PROJECT_NAME} PRIVATE -Oz)
+
+  # Link-Time Optimization: eliminates dead code across translation units
+  target_compile_options(${PROJECT_NAME} PRIVATE -flto)
+  target_link_options(${PROJECT_NAME} PRIVATE -flto)
+endif()
+
+# ---------------------------------------------------------------------------
 # Emscripten link flags
 # ---------------------------------------------------------------------------
 target_link_options(${PROJECT_NAME} PRIVATE
@@ -52,11 +65,12 @@ target_link_options(${PROJECT_NAME} PRIVATE
   # Re-enable with -sUSE_PTHREADS=1 and add the required HTTP headers for threading.
   "-sUSE_PTHREADS=0"
 
-  # C++ exception support (Surge uses exceptions for error handling)
-  "-sDISABLE_EXCEPTION_CATCHING=0"
+  # C++ exception support — use native Wasm exceptions (smaller than JS-based).
+  # Supported in Chrome 95+, Firefox 100+, Safari 15.2+ (same baseline as SIMD128).
+  "-fwasm-exceptions"
 
-  # Better runtime diagnostics while stabilizing the browser POC.
-  "-sASSERTIONS=2"
+  # Assertions: level 2 for Debug, disabled for Release (saves significant code size).
+  "-sASSERTIONS=$<IF:$<CONFIG:Release>,0,2>"
 
   # Generate JS compatible with older embedded Chromium runtimes.
   "-sMIN_CHROME_VERSION=80"
@@ -66,9 +80,15 @@ target_link_options(${PROJECT_NAME} PRIVATE
   # Target browser main thread and worker/worklet environments.
   "-sENVIRONMENT=web,worker"
 
-  # Expose heap utilities for memory introspection during development
-  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32,getExceptionMessage,decrementExceptionRefcount"
+  # Expose heap utilities needed at runtime.  Debug-only helpers are omitted in
+  # Release to allow Closure Compiler to eliminate more dead code.
+  "-sEXPORTED_RUNTIME_METHODS=ccall,cwrap,HEAPF32"
 )
+
+# Closure Compiler: minify the JS glue code in Release builds.
+if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "MinSizeRel")
+  target_link_options(${PROJECT_NAME} PRIVATE "--closure" "1")
+endif()
 
 # ---------------------------------------------------------------------------
 # Output — place .js next to index.html / surge-worklet.js

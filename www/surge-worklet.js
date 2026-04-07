@@ -29,7 +29,7 @@
  * called 4 times per callback (128 / 32 = 4). Output is stereo.
  */
 
-import SurgeModule from "./surge-wasm.js?v=20260407z";
+import SurgeModule from "./surge-wasm.js?v=20260407z1";
 
 function ensurePerformanceNow() {
   if (
@@ -202,12 +202,20 @@ class SurgeProcessor extends AudioWorkletProcessor {
               }
 
               this._blockSize = this._surge.getBlockSize();
+
+              // Load the first factory preset so we start with a known sound.
+              if (this._surge.getPatchCount() > 0) {
+                this._surge.loadPatchByIndex(0);
+              }
+
               this.port.postMessage({
                 type: "ready",
                 version: this._surge.getVersion(),
                 patchCount: this._surge.getPatchCount(),
                 categories: this._surge.getCategoryListJSON(),
                 patches: this._surge.getPatchListJSON(),
+                currentPatchIndex: this._surge.getCurrentPatchIndex(),
+                currentPatchName: this._surge.getCurrentPatchName(),
               });
             } catch (err) {
               const payload = serializeError(err);
