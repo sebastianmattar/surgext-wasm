@@ -1,0 +1,132 @@
+<script setup lang="ts">
+import type { Connector, Position } from '@/layout'
+import { SLIDER_DIMS } from '@/layout'
+import { getSvgUrl } from '@/assets/svg-registry'
+import { ref, onMounted, computed } from 'vue'
+
+const props = defineProps<{
+  connector: Connector
+  pos: Position
+  value?: number       // normalised 0..1
+}>()
+
+const emit = defineEmits<{
+  change: [id: string, value: number]
+}>()
+
+const isVert = props.connector.orientation === 'v'
+const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal
+const trayBgId = isVert ? 105 : 154
+
+const svgUrl = getSvgUrl(trayBgId)
+const naturalW = ref(0)
+const naturalH = ref(0)
+const localValue = ref(props.value ?? 0.5)
+const dragging = ref(false)
+
+
+onMounted(() => {
+  if (!svgUrl) return
+  const img = new Image()
+  img.onload = () => {
+    naturalW.value = img.naturalWidth
+    naturalH.value = img.naturalHeight
+  }
+  img.src = svgUrl
+})
+
+// Handle position in px
+const handlePos = computed(() => {
+  const v = localValue.value
+  if (isVert) {
+    // Vertical: 0 = bottom, 1 = top
+    const travel = dims.h - 8
+    return { x: 0, y: (1 - v) * travel }
+  } else {
+    // Horizontal: 0 = left, 1 = right
+    const travel = dims.w - 12
+    return { x: v * travel, y: 0 }
+  }
+})
+
+function onPointerDown(e: PointerEvent) {
+  e.preventDefault()
+  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
+  dragging.value = true
+  updateFromEvent(e)
+}
+
+function onPointerMove(e: PointerEvent) {
+  if (!dragging.value) return
+  updateFromEvent(e)
+}
+
+function onPointerUp(_e: PointerEvent) {
+  if (!dragging.value) return
+  dragging.value = false
+  emit('change', props.connector.id, localValue.value)
+}
+
+function updateFromEvent(e: PointerEvent) {
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
+  let v: number
+  if (isVert) {
+    v = 1 - (e.clientY - rect.top) / rect.height
+  } else {
+    v = (e.clientX - rect.left) / rect.width
+  }
+  localValue.value = Math.max(0, Math.min(1, v))
+}
+</script>
+
+<template>
+  <div
+    v-if="svgUrl && naturalW > 0"
+    class="surge-control surge-slider"
+    :data-type="connector.type"
+    :data-id="connector.id"
+    :style="{
+      position: 'absolute',
+      left: `${pos.x + 2}px`,
+      top: `${pos.y + (isVert ? 2 : 5)}px`,
+      width: `${dims.w}px`,
+      height: `${dims.h}px`,
+      cursor: dragging ? 'grabbing' : 'pointer',
+    }"
+    @pointerdown="onPointerDown"
+    @pointermove="onPointerMove"
+    @pointerup="onPointerUp"
+    @pointercancel="onPointerUp"
+  >
+    <!-- Tray background -->
+    <svg
+      :width="dims.w"
+      :height="dims.h"
+      :viewBox="`0 0 ${dims.w} ${dims.h}`"
+      style="position: absolute; top: 0; left: 0; pointer-events: none;"
+    >
+      <image
+        :href="svgUrl"
+        x="0"
+        y="0"
+        :width="naturalW"
+        :height="naturalH"
+      />
+    </svg>
+    <!-- Handle indicator -->
+    <div
+      class="slider-handle"
+      :style="{
+        position: 'absolute',
+        left: isVert ? '0px' : `${handlePos.x}px`,
+        top: isVert ? `${handlePos.y}px` : '0px',
+        width: isVert ? `${dims.w}px` : '12px',
+        height: isVert ? '8px' : `${dims.h}px`,
+        background: 'rgba(245, 166, 35, 0.7)',
+        borderRadius: '2px',
+        pointerEvents: 'none',
+      }"
+    />
+    <title>{{ connector.id }}</title>
+  </div>
+</template>

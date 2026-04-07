@@ -398,6 +398,12 @@ class SurgeProcessor extends AudioWorkletProcessor {
           });
         }
         break;
+
+      case "set_param":
+        if (this._surge && typeof msg.id === "number" && typeof msg.value === "number") {
+          this._surge.setParamById(msg.id, msg.value);
+        }
+        break;
     }
   }
 
