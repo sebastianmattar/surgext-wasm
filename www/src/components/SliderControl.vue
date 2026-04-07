@@ -1,86 +1,88 @@
 <script setup lang="ts">
-import { getSvgUrl } from '@/assets/svg-registry';
-import type { Connector, Position } from '@/layout';
-import { SLIDER_DIMS } from '@/layout';
-import { computed, onMounted, ref, watch } from 'vue';
+import { getSvgUrl } from "@/assets/svg-registry";
+import type { Connector, Position } from "@/layout";
+import { SLIDER_DIMS } from "@/layout";
+import { computed, onMounted, ref, watch } from "vue";
 
 const props = defineProps<{
-  connector: Connector
-  pos: Position
-  value?: number       // normalised 0..1
-}>()
+  connector: Connector;
+  pos: Position;
+  value?: number; // normalised 0..1
+}>();
 
 const emit = defineEmits<{
-  change: [id: string, value: number]
-}>()
+  change: [id: string, value: number];
+}>();
 
-const isVert = props.connector.orientation === 'v'
-const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal
-const trayBgId = isVert ? 105 : 154
+const isVert = props.connector.orientation === "v";
+const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal;
+const trayBgId = isVert ? 105 : 154;
 
-const svgUrl = getSvgUrl(trayBgId)
-const naturalW = ref(0)
-const naturalH = ref(0)
-const localValue = ref(props.value ?? 0.5)
-const dragging = ref(false)
+const svgUrl = getSvgUrl(trayBgId);
+const naturalW = ref(0);
+const naturalH = ref(0);
+const localValue = ref(props.value ?? 0.5);
+const dragging = ref(false);
 
 // Sync with external prop changes (e.g. patch load), but not during drag
-watch(() => props.value, (v) => {
-  if (v != null && !dragging.value) localValue.value = v
-})
-
+watch(
+  () => props.value,
+  (v) => {
+    if (v != null && !dragging.value) localValue.value = v;
+  },
+);
 
 onMounted(() => {
-  if (!svgUrl) return
-  const img = new Image()
+  if (!svgUrl) return;
+  const img = new Image();
   img.onload = () => {
-    naturalW.value = img.naturalWidth
-    naturalH.value = img.naturalHeight
-  }
-  img.src = svgUrl
-})
+    naturalW.value = img.naturalWidth;
+    naturalH.value = img.naturalHeight;
+  };
+  img.src = svgUrl;
+});
 
 // Handle position in px
 const handlePos = computed(() => {
-  const v = localValue.value
+  const v = localValue.value;
   if (isVert) {
     // Vertical: 0 = bottom, 1 = top
-    const travel = dims.h - 8
-    return { x: 0, y: (1 - v) * travel }
+    const travel = dims.h - 8;
+    return { x: 0, y: (1 - v) * travel };
   } else {
     // Horizontal: 0 = left, 1 = right
-    const travel = dims.w - 12
-    return { x: v * travel, y: 0 }
+    const travel = dims.w - 12;
+    return { x: v * travel, y: 0 };
   }
-})
+});
 
 function onPointerDown(e: PointerEvent) {
-  e.preventDefault()
-  ;(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)
-  dragging.value = true
-  updateFromEvent(e)
+  e.preventDefault();
+  (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+  dragging.value = true;
+  updateFromEvent(e);
 }
 
 function onPointerMove(e: PointerEvent) {
-  if (!dragging.value) return
-  updateFromEvent(e)
+  if (!dragging.value) return;
+  updateFromEvent(e);
 }
 
 function onPointerUp(_e: PointerEvent) {
-  if (!dragging.value) return
-  dragging.value = false
-  emit('change', props.connector.id, localValue.value)
+  if (!dragging.value) return;
+  dragging.value = false;
+  emit("change", props.connector.id, localValue.value);
 }
 
 function updateFromEvent(e: PointerEvent) {
-  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect()
-  let v: number
+  const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+  let v: number;
   if (isVert) {
-    v = 1 - (e.clientY - rect.top) / rect.height
+    v = 1 - (e.clientY - rect.top) / rect.height;
   } else {
-    v = (e.clientX - rect.left) / rect.width
+    v = (e.clientX - rect.left) / rect.width;
   }
-  localValue.value = Math.max(0, Math.min(1, v))
+  localValue.value = Math.max(0, Math.min(1, v));
 }
 </script>
 
@@ -108,15 +110,9 @@ function updateFromEvent(e: PointerEvent) {
       :width="dims.w"
       :height="dims.h"
       :viewBox="`0 0 ${dims.w} ${dims.h}`"
-      style="position: absolute; top: 0; left: 0; pointer-events: none;"
+      style="position: absolute; top: 0; left: 0; pointer-events: none"
     >
-      <image
-        :href="svgUrl"
-        x="0"
-        y="0"
-        :width="naturalW"
-        :height="naturalH"
-      />
+      <image :href="svgUrl" x="0" y="0" :width="naturalW" :height="naturalH" />
     </svg>
     <!-- Handle indicator -->
     <div

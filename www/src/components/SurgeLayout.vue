@@ -1,61 +1,65 @@
 <script setup lang="ts">
-import { getSvgUrl } from '@/assets/svg-registry'
-import { engineState } from '@/engine/surge-engine'
-import { CONNECTORS, WINDOW, buildConnectorMap, resolvePosition, resolveSize } from '@/layout'
-import { computed } from 'vue'
-import ControlLegend from './ControlLegend.vue'
-import PlaceholderControl from './PlaceholderControl.vue'
-import SliderControl from './SliderControl.vue'
-import SvgControl from './SvgControl.vue'
+import { getSvgUrl } from "@/assets/svg-registry";
+import { engineState } from "@/engine/surge-engine";
+import {
+  CONNECTORS,
+  WINDOW,
+  buildConnectorMap,
+  resolvePosition,
+  resolveSize,
+} from "@/layout";
+import { computed } from "vue";
+import ControlLegend from "./ControlLegend.vue";
+import PlaceholderControl from "./PlaceholderControl.vue";
+import SliderControl from "./SliderControl.vue";
+import SvgControl from "./SvgControl.vue";
 
 defineProps<{
-  showOutlines?: boolean
-  showPlaceholders?: boolean
-}>()
+  showOutlines?: boolean;
+  showPlaceholders?: boolean;
+}>();
 
 const emit = defineEmits<{
-  controlChange: [id: string, value: number]
-}>()
+  controlChange: [id: string, value: number];
+}>();
 
-const connectorMap = buildConnectorMap()
-const bgUrl = getSvgUrl(102) // MAIN_BG
+const connectorMap = buildConnectorMap();
+const bgUrl = getSvgUrl(102); // MAIN_BG
 
 const controls = computed(() =>
-  CONNECTORS
-    .filter(c => c.type !== 'Group')
-    .map(c => ({
-      connector: c,
-      pos: resolvePosition(c, connectorMap),
-      size: resolveSize(c),
-    }))
-)
+  CONNECTORS.filter((c) => c.type !== "Group").map((c) => ({
+    connector: c,
+    pos: resolvePosition(c, connectorMap),
+    size: resolveSize(c),
+  })),
+);
 
 /** Get current normalised param value for a connector. */
 function paramVal(id: string): number | undefined {
-  return engineState.params.get(id)?.val
+  return engineState.params.get(id)?.val;
 }
 
 /** Convert normalised 0..1 param value to a frame index. */
 function valToFrame(val: number | undefined, totalFrames: number): number {
-  if (val == null || totalFrames <= 1) return 0
-  return Math.round(val * (totalFrames - 1))
+  if (val == null || totalFrames <= 1) return 0;
+  return Math.round(val * (totalFrames - 1));
 }
 
 /** Convert frame index back to normalised 0..1 value. */
 function frameToVal(frame: number, totalFrames: number): number {
-  if (totalFrames <= 1) return 0
-  return frame / (totalFrames - 1)
+  if (totalFrames <= 1) return 0;
+  return frame / (totalFrames - 1);
 }
 
 function onSliderChange(id: string, value: number) {
-  emit('controlChange', id, value)
+  emit("controlChange", id, value);
 }
 
 function onSvgChange(id: string, frame: number) {
   // Find the connector to get totalFrames for value conversion
-  const c = CONNECTORS.find(c => c.id === id)
-  const totalFrames = c?.frames || 1
-  emit('controlChange', id, frameToVal(frame, totalFrames))
+  const c = CONNECTORS.find((c) => c.id === id);
+  const totalFrames = c?.frames || 1;
+  emit("controlChange", id, frameToVal(frame, totalFrames));
 }
 </script>
 
