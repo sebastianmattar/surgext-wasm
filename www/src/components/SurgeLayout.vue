@@ -10,6 +10,7 @@ import {
 } from "@/layout";
 import { computed } from "vue";
 import ControlLegend from "./ControlLegend.vue";
+import NumberFieldControl from "./NumberFieldControl.vue";
 import PlaceholderControl from "./PlaceholderControl.vue";
 import SliderControl from "./SliderControl.vue";
 import SvgControl from "./SvgControl.vue";
@@ -96,7 +97,16 @@ function onSvgChange(id: string, frame: number) {
         :connector="connector"
         :pos="pos"
         :value="paramVal(connector.id)"
+        :label="engineState.params.get(connector.id)?.name"
         @change="onSliderChange"
+      />
+      <NumberFieldControl
+        v-else-if="connector.type === 'NumberField'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+        :value="paramVal(connector.id)"
+        :label="engineState.params.get(connector.id)?.name"
       />
       <SvgControl
         v-else-if="connector.bgId && getSvgUrl(connector.bgId)"

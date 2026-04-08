@@ -51,11 +51,17 @@ onMounted(() => {
 function onClick(e: MouseEvent) {
   if (!isClickable) return;
 
-  // For multi-switches with vertical layout, pick frame based on click Y position
-  if (totalFrames > 2 && props.connector.type === "MultiSwitch") {
+  // For multi-switches, pick frame based on click position
+  if (totalFrames >= 2 && props.connector.type === "MultiSwitch") {
     const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const relY = e.clientY - rect.top;
-    const picked = Math.floor((relY / rect.height) * totalFrames);
+    let picked: number;
+    if (props.connector.clickDir === "h") {
+      const relX = e.clientX - rect.left;
+      picked = Math.floor((relX / rect.width) * totalFrames);
+    } else {
+      const relY = e.clientY - rect.top;
+      picked = Math.floor((relY / rect.height) * totalFrames);
+    }
     localFrame.value = Math.max(0, Math.min(totalFrames - 1, picked));
   } else {
     // Toggle / cycle for switches

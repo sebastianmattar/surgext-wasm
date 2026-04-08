@@ -27,6 +27,7 @@ export interface Connector {
   rows?: number
   cols?: number
   orientation?: 'h' | 'v'
+  clickDir?: 'h' | 'v'
   white?: boolean
 }
 

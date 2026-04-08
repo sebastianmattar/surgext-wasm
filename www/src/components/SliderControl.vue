@@ -8,6 +8,7 @@ const props = defineProps<{
   connector: Connector;
   pos: Position;
   value?: number; // normalised 0..1
+  label?: string; // human-readable param name from engine
 }>();
 
 const emit = defineEmits<{
@@ -66,6 +67,7 @@ function onPointerDown(e: PointerEvent) {
 function onPointerMove(e: PointerEvent) {
   if (!dragging.value) return;
   updateFromEvent(e);
+  emit("change", props.connector.id, localValue.value);
 }
 
 function onPointerUp(_e: PointerEvent) {
@@ -97,7 +99,7 @@ function updateFromEvent(e: PointerEvent) {
       left: `${pos.x + 2}px`,
       top: `${pos.y + (isVert ? 2 : 5)}px`,
       width: `${dims.w}px`,
-      height: `${dims.h}px`,
+      height: isVert ? `${dims.h + (label ? 12 : 0)}px` : `${dims.h}px`,
       cursor: dragging ? 'grabbing' : 'pointer',
     }"
     @pointerdown="onPointerDown"
@@ -128,6 +130,45 @@ function updateFromEvent(e: PointerEvent) {
         pointerEvents: 'none',
       }"
     />
-    <title>{{ connector.id }}</title>
+    <!-- Label for horizontal sliders (overlaid on tray) -->
+    <span v-if="!isVert && label" class="slider-label slider-label--h">{{
+      label
+    }}</span>
+    <!-- Label for vertical sliders (below the tray) -->
+    <span
+      v-if="isVert && label"
+      class="slider-label slider-label--v"
+      :style="{ top: `${dims.h + 1}px` }"
+      >{{ label }}</span
+    >
+    <title>{{ label || connector.id }}</title>
   </div>
 </template>
+
+<style scoped>
+.slider-label {
+  position: absolute;
+  pointer-events: none;
+  font-family: "Lato", sans-serif;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+}
+.slider-label--h {
+  right: 2px;
+  top: 0;
+  line-height: 14px;
+  font-size: 9px;
+  max-width: 120px;
+  text-align: right;
+}
+.slider-label--v {
+  right: 0;
+  font-size: 7px;
+  line-height: 10px;
+  text-align: right;
+  max-width: 30px;
+}
+</style>
