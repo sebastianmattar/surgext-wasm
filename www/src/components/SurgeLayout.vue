@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { getSvgUrl } from "@/assets/svg-registry";
-import { engineState } from "@/engine/surge-engine";
+import { FILTER_GROUPS, FX_TYPES, OSC_TYPES } from "@/data/menu-options";
+import { engineState, setParam } from "@/engine/surge-engine";
 import {
   CONNECTORS,
   WINDOW,
@@ -10,11 +11,15 @@ import {
 } from "@/layout";
 import { computed } from "vue";
 import ControlLegend from "./ControlLegend.vue";
+import LfoTitle from "./LfoTitle.vue";
 import MacroDisplay from "./MacroDisplay.vue";
+import MenuControl from "./MenuControl.vue";
 import NumberFieldControl from "./NumberFieldControl.vue";
 import PlaceholderControl from "./PlaceholderControl.vue";
 import SliderControl from "./SliderControl.vue";
 import SvgControl from "./SvgControl.vue";
+import TextDisplay from "./TextDisplay.vue";
+import VuMeter from "./VuMeter.vue";
 
 defineProps<{
   showOutlines?: boolean;
@@ -63,6 +68,10 @@ function onSvgChange(id: string, frame: number) {
   const totalFrames = c?.frames || 1;
   emit("controlChange", id, frameToVal(frame, totalFrames));
 }
+
+function onMenuChange(id: string, value: number) {
+  setParam(id, value);
+}
 </script>
 
 <template>
@@ -100,6 +109,52 @@ function onSvgChange(id: string, frame: number) {
         :value="paramVal(connector.id)"
         :label="engineState.params.get(connector.id)?.name"
         @change="onSliderChange"
+      />
+      <VuMeter
+        v-else-if="connector.type === 'VuMeter'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+      />
+      <MenuControl
+        v-else-if="connector.type === 'OscMenu'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+        :value="paramVal(connector.id)"
+        :options="OSC_TYPES"
+        @change="onMenuChange"
+      />
+      <MenuControl
+        v-else-if="connector.type === 'FilterSelector'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+        :value="paramVal(connector.id)"
+        :groups="FILTER_GROUPS"
+        @change="onMenuChange"
+      />
+      <MenuControl
+        v-else-if="connector.type === 'FxMenu'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+        :value="paramVal(connector.id)"
+        :options="FX_TYPES"
+        @change="onMenuChange"
+      />
+      <LfoTitle
+        v-else-if="connector.id === 'lfo.title'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+      />
+      <TextDisplay
+        v-else-if="connector.id === 'fx.preset.name'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+        :label="engineState.params.get(connector.id)?.name"
       />
       <NumberFieldControl
         v-else-if="connector.type === 'NumberField'"
