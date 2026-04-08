@@ -10,6 +10,7 @@ import {
 } from "@/layout";
 import { computed } from "vue";
 import ControlLegend from "./ControlLegend.vue";
+import MacroDisplay from "./MacroDisplay.vue";
 import NumberFieldControl from "./NumberFieldControl.vue";
 import PlaceholderControl from "./PlaceholderControl.vue";
 import SliderControl from "./SliderControl.vue";
@@ -125,6 +126,7 @@ function onSvgChange(id: string, frame: number) {
     </template>
 
     <ControlLegend />
+    <MacroDisplay />
   </div>
 </template>
 

@@ -291,6 +291,51 @@ class SurgeWasm : public SurgeSynthesizer
     void processJS() { SurgeSynthesizer::process(); }
     void allNotesOffJS() { SurgeSynthesizer::allNotesOff(); }
 
+    // Macros --------------------------------------------------------------
+    float getMacro01(int macroNum) const
+    {
+        if (macroNum < 0 || macroNum >= n_customcontrollers)
+            return 0.f;
+        return getMacroParameter01(macroNum);
+    }
+
+    void setMacro01(int macroNum, float val)
+    {
+        if (macroNum < 0 || macroNum >= n_customcontrollers)
+            return;
+        setMacroParameter01(macroNum, val);
+    }
+
+    std::string getMacroListJSON() const
+    {
+        auto escape = [](const char *s) {
+            std::string out;
+            for (; *s; ++s)
+            {
+                if (*s == '"')
+                    out += "\\\"";
+                else if (*s == '\\')
+                    out += "\\\\";
+                else
+                    out += *s;
+            }
+            return out;
+        };
+        std::string r = "[";
+        for (int i = 0; i < n_customcontrollers; ++i)
+        {
+            if (i)
+                r += ",";
+            r += "{\"index\":" + std::to_string(i);
+            r += ",\"label\":\"" +
+                 escape(storage.getPatch().CustomControllerLabel[i]) + "\"";
+            r += ",\"val\":" + std::to_string(getMacroParameter01(i));
+            r += "}";
+        }
+        r += "]";
+        return r;
+    }
+
     // Metadata ------------------------------------------------------------
     std::string getVersion() const { return Surge::Build::FullVersionStr; }
     int getBlockSize() const { return BLOCK_SIZE; }
@@ -364,6 +409,10 @@ EMSCRIPTEN_BINDINGS(surge_wasm)
         .function("setParamById",       &SurgeWasm::setParamById)
         .function("getParameter01",    &SurgeWasm::getParameter01JS)
         .function("getParamListJSON",  &SurgeWasm::getParamListJSON)
+        // Macros
+        .function("getMacro01",        &SurgeWasm::getMacro01)
+        .function("setMacro01",        &SurgeWasm::setMacro01)
+        .function("getMacroListJSON",  &SurgeWasm::getMacroListJSON)
         // Metadata
         .function("getVersion",     &SurgeWasm::getVersion)
         .function("getBlockSize",   &SurgeWasm::getBlockSize);

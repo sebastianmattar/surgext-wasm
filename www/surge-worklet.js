@@ -284,6 +284,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
                 categories: this._surge.getCategoryListJSON(),
                 patches: this._surge.getPatchListJSON(),
                 params: this._surge.getParamListJSON(),
+                macros: this._surge.getMacroListJSON(),
                 currentPatchIndex: this._surge.getCurrentPatchIndex(),
                 currentPatchName: this._surge.getCurrentPatchName(),
               });
@@ -385,6 +386,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
             index: msg.index,
             name: this._surge.getCurrentPatchName(),
             params: this._surge.getParamListJSON(),
+            macros: this._surge.getMacroListJSON(),
           });
         }
         break;
@@ -398,6 +400,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
             index: this._surge.getCurrentPatchIndex(),
             name: this._surge.getCurrentPatchName(),
             params: this._surge.getParamListJSON(),
+            macros: this._surge.getMacroListJSON(),
           });
         }
         break;
@@ -417,6 +420,25 @@ class SurgeProcessor extends AudioWorkletProcessor {
           this.port.postMessage({
             type: "params",
             params: this._surge.getParamListJSON(),
+          });
+        }
+        break;
+
+      case "set_macro":
+        if (
+          this._surge &&
+          typeof msg.index === "number" &&
+          typeof msg.value === "number"
+        ) {
+          this._surge.setMacro01(msg.index, msg.value);
+        }
+        break;
+
+      case "get_macros":
+        if (this._surge) {
+          this.port.postMessage({
+            type: "macros",
+            macros: this._surge.getMacroListJSON(),
           });
         }
         break;

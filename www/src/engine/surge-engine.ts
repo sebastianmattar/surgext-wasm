@@ -32,6 +32,15 @@ export interface ParamEntry {
   vt: string;
 }
 
+export interface MacroEntry {
+  /** Macro index 0..7 */
+  index: number;
+  /** Custom label (user-editable in native UI) */
+  label: string;
+  /** Current normalised value (0..1) */
+  val: number;
+}
+
 export interface EngineState {
   status: "idle" | "loading" | "ready" | "error";
   statusText: string;
@@ -45,6 +54,8 @@ export interface EngineState {
   volume: number;
   /** All parameters exposed by the engine, keyed by connector ID. */
   params: Map<string, ParamEntry>;
+  /** Macro controllers (8 total). */
+  macros: MacroEntry[];
 }
 
 // ── Worklet URL ────────────────────────────────────────────────────────────
@@ -68,6 +79,7 @@ const state = reactive<EngineState>({
   categories: [],
   volume: 0.7,
   params: new Map(),
+  macros: [],
 });
 
 let audioCtx: AudioContext | null = null;
@@ -114,6 +126,17 @@ function updateParams(raw: unknown): void {
   }
 }
 
+/** Parse macro JSON from worklet and update state.macros array. */
+function updateMacros(raw: unknown): void {
+  try {
+    const list: MacroEntry[] =
+      typeof raw === "string" ? JSON.parse(raw) : (raw as MacroEntry[]);
+    state.macros = list;
+  } catch {
+    console.warn("Failed to parse macro list");
+  }
+}
+
 function handleWorkletMessage(data: Record<string, unknown>) {
   switch (data.type) {
     case "ready":
@@ -131,6 +154,7 @@ function handleWorkletMessage(data: Record<string, unknown>) {
         console.warn("Failed to parse patch/category list");
       }
       if (data.params) updateParams(data.params);
+      if (data.macros) updateMacros(data.macros);
       break;
 
     case "meter": {
@@ -144,10 +168,15 @@ function handleWorkletMessage(data: Record<string, unknown>) {
       if (typeof data.index === "number") state.currentPatchIndex = data.index;
       if (data.name) state.currentPatchName = String(data.name);
       if (data.params) updateParams(data.params);
+      if (data.macros) updateMacros(data.macros);
       break;
 
     case "params":
       if (data.params) updateParams(data.params);
+      break;
+
+    case "macros":
+      if (data.macros) updateMacros(data.macros);
       break;
 
     case "error": {
@@ -282,6 +311,19 @@ export function setParam(connectorId: string, value01: number): void {
 /** Get the current normalised value for a connector ID, or undefined. */
 export function getParamValue(connectorId: string): number | undefined {
   return state.params.get(connectorId)?.val;
+}
+
+/** Set a macro value by index (0..7), normalised 0..1 */
+export function setMacro(index: number, value01: number): void {
+  if (state.status !== "ready" || !workletNode) return;
+  workletNode.port.postMessage({
+    type: "set_macro",
+    index,
+    value: value01,
+  });
+  // Optimistic local update
+  const m = state.macros[index];
+  if (m) m.val = value01;
 }
 
 /** Update master volume */
