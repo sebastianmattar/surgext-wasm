@@ -5,9 +5,9 @@ import { ref } from "vue";
 /** Modulation panel origin (from SkinModel.cpp) */
 const PANEL_X = 3;
 const PANEL_Y = 402;
-const MACRO_OFFSET_X = 23;
-const MACRO_W = 90;
-const MACRO_H = 22;
+const COL_OFFSET_X = 23;
+const COL_W = 90;
+const ROW_H = 17;
 
 const draggingIndex = ref(-1);
 
@@ -44,11 +44,59 @@ function macroLabel(index: number): string {
 function macroVal(index: number): number {
   return engineState.macros[index]?.val ?? 0;
 }
+
+/** Modulation source rows — static labels matching native Surge XT layout. */
+const MOD_SOURCE_ROWS = [
+  {
+    tag: "Li",
+    items: [
+      "Velocity",
+      "Release Velocity",
+      "Poly AT",
+      "Channel AT",
+      "Pitch Bend",
+      "Modwheel",
+      "Breath",
+      "Expression",
+      "Sustain",
+      "Timbre",
+    ],
+  },
+  {
+    tag: "St",
+    items: [
+      "LFO 1",
+      "LFO 2",
+      "LFO 3",
+      "LFO 4",
+      "LFO 5",
+      "LFO 6",
+      "Filter EG",
+      "Amp EG",
+      "Random",
+      "Alternate",
+    ],
+  },
+  {
+    tag: "",
+    items: [
+      "S-LFO 1",
+      "S-LFO 2",
+      "S-LFO 3",
+      "S-LFO 4",
+      "S-LFO 5",
+      "S-LFO 6",
+      "Keytrack",
+      "Lowest Key",
+      "Highest Key",
+      "Latest Key",
+    ],
+  },
+];
 </script>
 
 <template>
   <div
-    v-if="engineState.macros.length > 0"
     class="macro-display"
     :style="{
       position: 'absolute',
@@ -56,19 +104,20 @@ function macroVal(index: number): number {
       top: `${PANEL_Y}px`,
     }"
   >
+    <!-- Macro header / slider row -->
     <div
       v-for="i in 8"
-      :key="i - 1"
+      :key="`macro-${i}`"
       class="macro-slot"
       :style="{
         position: 'absolute',
-        left: `${MACRO_OFFSET_X + (i - 1) * MACRO_W}px`,
+        left: `${COL_OFFSET_X + (i - 1) * COL_W}px`,
         top: '0px',
-        width: `${MACRO_W - 1}px`,
-        height: `${MACRO_H}px`,
+        width: `${COL_W - 1}px`,
+        height: `${ROW_H + 3}px`,
       }"
     >
-      <span class="macro-label">{{ macroLabel(i - 1) }}</span>
+      <span class="macro-header">{{ macroLabel(i - 1) }}</span>
       <div
         class="macro-slider"
         @pointerdown="(e) => onPointerDown(e, i - 1)"
@@ -82,6 +131,38 @@ function macroVal(index: number): number {
         />
       </div>
     </div>
+
+    <!-- Modulation source rows -->
+    <template v-for="(row, rowIdx) in MOD_SOURCE_ROWS" :key="rowIdx">
+      <!-- Row tag on far left -->
+      <span
+        v-if="row.tag"
+        class="row-tag"
+        :style="{
+          position: 'absolute',
+          left: '3px',
+          top: `${ROW_H + 4 + rowIdx * ROW_H}px`,
+          width: `${COL_OFFSET_X - 6}px`,
+          height: `${ROW_H}px`,
+        }"
+        >{{ row.tag }}</span
+      >
+
+      <!-- Source labels — 10 items across 8 macro columns -->
+      <span
+        v-for="(item, colIdx) in row.items"
+        :key="`${rowIdx}-${colIdx}`"
+        class="mod-source-label"
+        :style="{
+          position: 'absolute',
+          left: `${COL_OFFSET_X + colIdx * ((COL_W * 8) / row.items.length)}px`,
+          top: `${ROW_H + 4 + rowIdx * ROW_H}px`,
+          width: `${(COL_W * 8) / row.items.length - 1}px`,
+          height: `${ROW_H}px`,
+        }"
+        >{{ item }}</span
+      >
+    </template>
   </div>
 </template>
 
@@ -91,21 +172,23 @@ function macroVal(index: number): number {
   flex-direction: column;
   gap: 1px;
 }
-.macro-label {
+.macro-header {
   font-family: "Lato", sans-serif;
   font-size: 9px;
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  background: rgba(40, 80, 140, 0.6);
   line-height: 12px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   pointer-events: none;
+  border-radius: 1px;
+  padding: 0 2px;
 }
 .macro-slider {
-  height: 8px;
-  background: rgba(255, 255, 255, 0.15);
+  height: 7px;
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 2px;
   cursor: pointer;
   position: relative;
@@ -120,5 +203,29 @@ function macroVal(index: number): number {
   border-radius: 2px;
   pointer-events: none;
   transition: width 0.05s linear;
+}
+.row-tag {
+  font-family: "Lato", sans-serif;
+  font-size: 7px;
+  color: #999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  user-select: none;
+}
+.mod-source-label {
+  font-family: "Lato", sans-serif;
+  font-size: 8px;
+  color: #ccc;
+  background: rgba(40, 80, 140, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  user-select: none;
+  border-radius: 1px;
+  cursor: default;
 }
 </style>

@@ -11,15 +11,18 @@ import {
 } from "@/layout";
 import { computed } from "vue";
 import ControlLegend from "./ControlLegend.vue";
+import LfoDisplay from "./LfoDisplay.vue";
 import LfoTitle from "./LfoTitle.vue";
 import MacroDisplay from "./MacroDisplay.vue";
 import MenuControl from "./MenuControl.vue";
 import NumberFieldControl from "./NumberFieldControl.vue";
+import OscDisplay from "./OscDisplay.vue";
 import PlaceholderControl from "./PlaceholderControl.vue";
 import SliderControl from "./SliderControl.vue";
 import SvgControl from "./SvgControl.vue";
 import TextDisplay from "./TextDisplay.vue";
 import VuMeter from "./VuMeter.vue";
+import WaveShaperDisplay from "./WaveShaperDisplay.vue";
 
 defineProps<{
   showOutlines?: boolean;
@@ -116,6 +119,18 @@ function onMenuChange(id: string, value: number) {
         :pos="pos"
         :size="size"
       />
+      <OscDisplay
+        v-else-if="connector.id === 'osc.display'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+      />
+      <LfoDisplay
+        v-else-if="connector.type === 'LFODisplay'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+      />
       <MenuControl
         v-else-if="connector.type === 'OscMenu'"
         :connector="connector"
@@ -179,6 +194,9 @@ function onMenuChange(id: string, value: number) {
         :size="size"
       />
     </template>
+
+    <!-- Waveshaper curve display (overlay, not driven by a connector) -->
+    <WaveShaperDisplay :pos="{ x: 422, y: 310 }" :size="{ w: 50, h: 75 }" />
 
     <ControlLegend />
     <MacroDisplay />
