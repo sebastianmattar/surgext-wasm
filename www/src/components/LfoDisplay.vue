@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getSvgUrl } from "@/assets/svg-registry";
 import { engineState, setParam } from "@/engine/surge-engine";
 import type { Connector, Position, Size } from "@/layout";
 import { computed, onMounted, ref, watch } from "vue";
@@ -10,32 +11,92 @@ const props = defineProps<{
 }>();
 
 const canvas = ref<HTMLCanvasElement | null>(null);
+const typeSvgUrl = getSvgUrl(166); // LFO_TYPE sprite sheet
 
-const LFO_SHAPES = [
-  { name: "Sine", icon: "∿" },
-  { name: "Triangle", icon: "△" },
-  { name: "Square", icon: "⊓" },
-  { name: "Sawtooth", icon: "⟋" },
-  { name: "Noise", icon: "~" },
-  { name: "S&H", icon: "⌐" },
-  { name: "Envelope", icon: "⌒" },
-  { name: "Step Seq", icon: "▥" },
-  { name: "MSEG", icon: "⌇" },
-  { name: "Formula", icon: "ƒ" },
-];
+const N_TYPES = 10;
+const TYPE_FRAME_W = 51;
+const TYPE_FRAME_H = 76;
 
-const SELECTOR_H = 16;
+// Type selector is on the left, waveform is on the right
+const selectorW = TYPE_FRAME_W;
 
 function selectShape(idx: number) {
-  setParam("lfo.shape", idx / 9);
+  setParam("lfo.shape", idx / (N_TYPES - 1));
 }
 
-/** LFO shape type index (0..9). The param "lfo.shape" stores the shape as a normalised int. */
+/** LFO shape type index (0..9). */
 const lfoShapeIndex = computed(() => {
   const v = engineState.params.get("lfo.shape")?.val;
   if (v == null) return 0;
-  return Math.round(v * 9); // 10 LFO types: 0..9
+  return Math.round(v * (N_TYPES - 1));
 });
+
+// --- LFO EG parameters (normalised 0..1) ---
+function egParam(id: string): number {
+  return engineState.params.get(id)?.val ?? 0;
+}
+
+const egKey = computed(() =>
+  [
+    "lfo.delay",
+    "lfo.attack",
+    "lfo.hold",
+    "lfo.decay",
+    "lfo.sustain",
+    "lfo.release",
+  ]
+    .map((k) => engineState.params.get(k)?.val ?? 0)
+    .join(","),
+);
+
+/** Convert normalised param val (0..1) to seconds using Surge's 2^val mapping.
+ *  Surge env times use ct_envtime: range roughly -8..5 → 2^val seconds.
+ *  The normalised 0..1 maps linearly to that range. */
+function envTimeSeconds(norm01: number): number {
+  const minExp = -8;
+  const maxExp = 5;
+  const exp = minExp + norm01 * (maxExp - minExp);
+  return Math.pow(2, exp);
+}
+
+/** Compute envelope amplitude at time t (seconds). Returns 0..1. */
+function egEnvelope(tSec: number): number {
+  const del = envTimeSeconds(egParam("lfo.delay"));
+  const att = envTimeSeconds(egParam("lfo.attack"));
+  const hld = envTimeSeconds(egParam("lfo.hold"));
+  const dec = envTimeSeconds(egParam("lfo.decay"));
+  const sus = egParam("lfo.sustain"); // already 0..1
+  const rel = envTimeSeconds(egParam("lfo.release"));
+
+  // DAHD phase
+  let t = tSec;
+  if (t < del) return 0; // delay
+  t -= del;
+  if (t < att) return t / att; // attack
+  t -= att;
+  if (t < hld) return 1; // hold
+  t -= hld;
+  if (t < dec) return 1 - (1 - sus) * (t / dec); // decay
+  // sustain phase until release starts
+  const sustainEnd = del + att + hld + dec + Math.max(rel, 0.3);
+  if (tSec < sustainEnd - rel) return sus;
+  // release
+  const relStart = sustainEnd - rel;
+  if (tSec < sustainEnd) {
+    const rt = tSec - relStart;
+    return sus * (1 - rt / rel);
+  }
+  return 0;
+}
+
+function totalEnvTime(): number {
+  const del = envTimeSeconds(egParam("lfo.delay"));
+  const att = envTimeSeconds(egParam("lfo.attack"));
+  const hld = envTimeSeconds(egParam("lfo.hold"));
+  const dec = envTimeSeconds(egParam("lfo.decay"));
+  const rel = Math.min(envTimeSeconds(egParam("lfo.release")), 4);
+  return del + att + hld + dec + 0.5 + rel + 0.2;
+}
 
 function draw() {
   const cvs = canvas.value;
@@ -58,12 +119,10 @@ function draw() {
   // Grid lines
   ctx.strokeStyle = "rgba(255, 165, 0, 0.1)";
   ctx.lineWidth = 0.5;
-  // Horizontal center
   ctx.beginPath();
   ctx.moveTo(0, midY);
   ctx.lineTo(w, midY);
   ctx.stroke();
-  // Vertical divisions (0s, 2.5s, 5s — 3 markers)
   for (let i = 0; i <= 4; i++) {
     const x = pad + ((w - 2 * pad) * i) / 4;
     ctx.beginPath();
@@ -72,28 +131,74 @@ function draw() {
     ctx.stroke();
   }
 
-  // Time labels
-  ctx.fillStyle = "rgba(255, 165, 0, 0.35)";
-  ctx.font = `${Math.max(16, h * 0.14)}px monospace`;
-  ctx.textBaseline = "bottom";
-  const labels = ["0 s", "2.5 s", "5 s"];
-  const labelX = [pad, pad + (w - 2 * pad) / 2, w - pad];
-  const aligns: CanvasTextAlign[] = ["left", "center", "right"];
-  for (let i = 0; i < 3; i++) {
-    ctx.textAlign = aligns[i];
-    ctx.fillText(labels[i], labelX[i], h - 2);
-  }
+  const tTotal = totalEnvTime();
 
-  // Waveform
+  // Envelope shape (filled)
+  ctx.fillStyle = "rgba(245, 166, 35, 0.08)";
+  ctx.beginPath();
+  const drawW = w - 2 * pad;
+  for (let i = 0; i <= drawW; i++) {
+    const t = (i / drawW) * tTotal;
+    const env = egEnvelope(t);
+    const y = midY - amp * env;
+    if (i === 0) ctx.moveTo(pad + i, midY);
+    ctx.lineTo(pad + i, y);
+  }
+  ctx.lineTo(pad + drawW, midY);
+  ctx.closePath();
+  ctx.fill();
+
+  // Envelope outline
+  ctx.strokeStyle = "rgba(245, 166, 35, 0.25)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= drawW; i++) {
+    const t = (i / drawW) * tTotal;
+    const env = egEnvelope(t);
+    const y = midY - amp * env;
+    if (i === 0) ctx.moveTo(pad + i, y);
+    else ctx.lineTo(pad + i, y);
+  }
+  ctx.stroke();
+
+  // Mirror envelope below center
+  ctx.fillStyle = "rgba(245, 166, 35, 0.04)";
+  ctx.beginPath();
+  for (let i = 0; i <= drawW; i++) {
+    const t = (i / drawW) * tTotal;
+    const env = egEnvelope(t);
+    const y = midY + amp * env;
+    if (i === 0) ctx.moveTo(pad + i, midY);
+    ctx.lineTo(pad + i, y);
+  }
+  ctx.lineTo(pad + drawW, midY);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = "rgba(245, 166, 35, 0.12)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= drawW; i++) {
+    const t = (i / drawW) * tTotal;
+    const env = egEnvelope(t);
+    const y = midY + amp * env;
+    if (i === 0) ctx.moveTo(pad + i, y);
+    else ctx.lineTo(pad + i, y);
+  }
+  ctx.stroke();
+
+  // Waveform modulated by envelope
   ctx.strokeStyle = "#f5a623";
   ctx.lineWidth = 2;
   ctx.beginPath();
 
   const shape = lfoShapeIndex.value;
-  const drawW = w - 2 * pad;
   for (let i = 0; i <= drawW; i++) {
-    const t = i / drawW;
-    const y = midY - amp * lfoShapeAt(t, shape);
+    const tNorm = i / drawW;
+    const tSec = tNorm * tTotal;
+    const env = egEnvelope(tSec);
+    const wave = lfoShapeAt(tNorm, shape);
+    const y = midY - amp * wave * env;
     const x = pad + i;
     if (i === 0) ctx.moveTo(x, y);
     else ctx.lineTo(x, y);
@@ -105,25 +210,25 @@ function lfoShapeAt(t: number, shape: number): number {
   const cycles = 3;
   const p = (t * cycles) % 1;
   switch (shape) {
-    case 0: // Sine
+    case 0:
       return Math.sin(2 * Math.PI * t * cycles);
-    case 1: // Triangle
+    case 1:
       return p < 0.5 ? 4 * p - 1 : 3 - 4 * p;
-    case 2: // Square
+    case 2:
       return p < 0.5 ? 1 : -1;
-    case 3: // Sawtooth
+    case 3:
       return 2 * p - 1;
-    case 4: // Noise (random smooth)
+    case 4:
       return smoothNoise(t, cycles);
-    case 5: // Sample & Hold
+    case 5:
       return stepHold(t, cycles);
-    case 6: // Envelope (single attack-decay)
+    case 6:
       return t < 0.3 ? t / 0.3 : Math.exp(-(t - 0.3) * 4);
-    case 7: // Step Sequencer (placeholder grid)
+    case 7:
       return stepSeqPlaceholder(t);
-    case 8: // MSEG (placeholder)
+    case 8:
       return msegPlaceholder(t);
-    case 9: // Formula (placeholder sine variant)
+    case 9:
       return Math.sin(2 * Math.PI * t * cycles) * Math.cos(Math.PI * t);
     default:
       return Math.sin(2 * Math.PI * t * cycles);
@@ -151,7 +256,6 @@ function stepHold(t: number, cycles: number): number {
 function stepSeqPlaceholder(t: number): number {
   const steps = 16;
   const idx = Math.floor(t * steps) % steps;
-  // Fixed pattern: alternating heights
   const pattern = [
     0.8, 0.4, 0.6, 0.2, 1.0, 0.3, 0.7, 0.1, 0.9, 0.5, 0.4, 0.6, 0.8, 0.2, 0.5,
     0.3,
@@ -160,7 +264,6 @@ function stepSeqPlaceholder(t: number): number {
 }
 
 function msegPlaceholder(t: number): number {
-  // Multi-segment: ramp up, hold, ramp down, hold low
   if (t < 0.15) return t / 0.15;
   if (t < 0.35) return 1;
   if (t < 0.5) return 1 - (t - 0.35) / 0.15;
@@ -170,8 +273,21 @@ function msegPlaceholder(t: number): number {
   return 0.6 - ((t - 0.85) / 0.15) * 0.6;
 }
 
+/** Clicking in the type selector grid → select shape */
+function onTypeClick(e: MouseEvent) {
+  const target = e.currentTarget as HTMLElement;
+  const rect = target.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const col = x < TYPE_FRAME_W / 2 ? 0 : 1;
+  const row = Math.floor((y / TYPE_FRAME_H) * 5);
+  const idx = Math.min(row * 2 + col, N_TYPES - 1);
+  selectShape(idx);
+}
+
 onMounted(draw);
 watch(lfoShapeIndex, draw);
+watch(egKey, draw);
 </script>
 
 <template>
@@ -187,27 +303,36 @@ watch(lfoShapeIndex, draw);
       height: `${size.h}px`,
     }"
   >
-    <!-- LFO shape type selector row -->
-    <div class="lfo-shape-selector" :style="{ height: `${SELECTOR_H}px` }">
-      <button
-        v-for="(shape, idx) in LFO_SHAPES"
-        :key="idx"
-        class="shape-btn"
-        :class="{ active: idx === lfoShapeIndex }"
-        :title="shape.name"
-        @click="selectShape(idx)"
+    <!-- LFO type selector (left panel, SVG sprite) -->
+    <div
+      class="lfo-type-selector"
+      :style="{ width: `${selectorW}px`, height: `${TYPE_FRAME_H}px` }"
+      @click="onTypeClick"
+    >
+      <svg
+        :width="selectorW"
+        :height="TYPE_FRAME_H"
+        :viewBox="`0 ${lfoShapeIndex * TYPE_FRAME_H} ${TYPE_FRAME_W} ${TYPE_FRAME_H}`"
+        style="pointer-events: none"
       >
-        {{ shape.icon }}
-      </button>
+        <image
+          v-if="typeSvgUrl"
+          :href="typeSvgUrl"
+          x="0"
+          y="0"
+          :width="TYPE_FRAME_W"
+          :height="TYPE_FRAME_H * N_TYPES"
+        />
+      </svg>
     </div>
 
-    <!-- Waveform canvas -->
+    <!-- Waveform canvas (right panel) -->
     <canvas
       ref="canvas"
-      :width="size.w * 2"
-      :height="(size.h - SELECTOR_H) * 2"
+      :width="(size.w - selectorW) * 2"
+      :height="size.h * 2"
       class="lfo-canvas"
-      :style="{ height: `${size.h - SELECTOR_H}px` }"
+      :style="{ width: `${size.w - selectorW}px`, height: `${size.h}px` }"
     />
   </div>
 </template>
@@ -215,48 +340,17 @@ watch(lfoShapeIndex, draw);
 <style scoped>
 .surge-lfo-display {
   overflow: hidden;
-  border-radius: 2px;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
 }
 
-.lfo-shape-selector {
-  display: flex;
-  align-items: center;
-  gap: 1px;
-  padding: 0 2px;
+.lfo-type-selector {
   flex-shrink: 0;
-}
-
-.shape-btn {
-  flex: 1;
-  height: 14px;
-  background: rgba(0, 0, 0, 0.3);
-  border: none;
-  border-radius: 1px;
-  color: #888;
-  font-size: 9px;
   cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  line-height: 1;
-}
-
-.shape-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
-  color: #ccc;
-}
-
-.shape-btn.active {
-  background: rgba(245, 166, 35, 0.4);
-  color: #f5a623;
-  font-weight: bold;
+  overflow: hidden;
 }
 
 .lfo-canvas {
-  width: 100%;
   display: block;
   flex: 1;
 }
