@@ -18,8 +18,15 @@ const emit = defineEmits<{
 const isVert = props.connector.orientation === "v";
 const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal;
 const trayBgId = isVert ? 105 : 154;
+const handleSvgId = isVert ? 157 : 153;
 
 const svgUrl = getSvgUrl(trayBgId);
+const handleSvgUrl = getSvgUrl(handleSvgId);
+const handleViewBox = isVert ? "2 2 14 19" : "2 2 19 14";
+const handleSpriteW = isVert ? 48 : 56;
+const handleSpriteH = isVert ? 56 : 48;
+const handleW = isVert ? 14 : 19;
+const handleH = isVert ? 19 : 14;
 const naturalW = ref(0);
 const naturalH = ref(0);
 const localValue = ref(props.value ?? 0.5);
@@ -48,12 +55,12 @@ const handlePos = computed(() => {
   const v = localValue.value;
   if (isVert) {
     // Vertical: 0 = bottom, 1 = top
-    const travel = dims.h - 8;
-    return { x: 0, y: (1 - v) * travel };
+    const travel = dims.h - handleH;
+    return { x: (dims.w - handleW) / 2, y: (1 - v) * travel };
   } else {
     // Horizontal: 0 = left, 1 = right
-    const travel = dims.w - 12;
-    return { x: v * travel, y: 0 };
+    const travel = dims.w - handleW;
+    return { x: v * travel, y: (dims.h - handleH) / 2 };
   }
 });
 
@@ -116,20 +123,7 @@ function updateFromEvent(e: PointerEvent) {
     >
       <image :href="svgUrl" x="0" y="0" :width="naturalW" :height="naturalH" />
     </svg>
-    <!-- Handle indicator -->
-    <div
-      class="slider-handle"
-      :style="{
-        position: 'absolute',
-        left: isVert ? '0px' : `${handlePos.x}px`,
-        top: isVert ? `${handlePos.y}px` : '0px',
-        width: isVert ? `${dims.w}px` : '12px',
-        height: isVert ? '8px' : `${dims.h}px`,
-        background: 'rgba(245, 166, 35, 0.7)',
-        borderRadius: '2px',
-        pointerEvents: 'none',
-      }"
-    />
+
     <!-- Label for horizontal sliders (overlaid on tray) -->
     <div v-if="!isVert && label" class="slider-label slider-label--h">
       {{ label }}
@@ -141,6 +135,27 @@ function updateFromEvent(e: PointerEvent) {
       :style="{ top: `${dims.h + 1}px` }"
       >{{ label }}</span
     >
+    <!-- Handle indicator -->
+    <svg
+      class="slider-handle"
+      :width="handleW"
+      :height="handleH"
+      :viewBox="handleViewBox"
+      :style="{
+        position: 'absolute',
+        left: `${handlePos.x}px`,
+        top: `${handlePos.y}px`,
+        pointerEvents: 'none',
+      }"
+    >
+      <image
+        :href="handleSvgUrl"
+        x="0"
+        y="0"
+        :width="handleSpriteW"
+        :height="handleSpriteH"
+      />
+    </svg>
     <title>{{ label || connector.id }}</title>
   </div>
 </template>
@@ -156,7 +171,7 @@ function updateFromEvent(e: PointerEvent) {
   text-overflow: ellipsis;
 }
 .slider-label--h {
-  top: 8px;
+  top: 9px;
   font-size: 9px;
   padding-right: 12px;
   text-align: right;
@@ -164,7 +179,6 @@ function updateFromEvent(e: PointerEvent) {
 .slider-label--v {
   right: 0;
   font-size: 7px;
-  line-height: 10px;
   text-align: right;
   max-width: 30px;
 }
