@@ -11,12 +11,14 @@ import {
 } from "@/layout";
 import { computed } from "vue";
 import ControlLegend from "./ControlLegend.vue";
+import FxSelector from "./FxSelector.vue";
 import LfoDisplay from "./LfoDisplay.vue";
 import LfoTitle from "./LfoTitle.vue";
 import MacroDisplay from "./MacroDisplay.vue";
 import MenuControl from "./MenuControl.vue";
 import NumberFieldControl from "./NumberFieldControl.vue";
 import OscDisplay from "./OscDisplay.vue";
+import PatchBrowserInline from "./PatchBrowserInline.vue";
 import PlaceholderControl from "./PlaceholderControl.vue";
 import SliderControl from "./SliderControl.vue";
 import SvgControl from "./SvgControl.vue";
@@ -164,6 +166,18 @@ function onMenuChange(id: string, value: number) {
         :pos="pos"
         :size="size"
       />
+      <PatchBrowserInline
+        v-else-if="connector.id === 'controls.patch_browser'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+      />
+      <FxSelector
+        v-else-if="connector.id === 'fx.selector'"
+        :connector="connector"
+        :pos="pos"
+        :size="size"
+      />
       <TextDisplay
         v-else-if="connector.id === 'fx.preset.name'"
         :connector="connector"
@@ -196,7 +210,7 @@ function onMenuChange(id: string, value: number) {
     </template>
 
     <!-- Waveshaper curve display (overlay, not driven by a connector) -->
-    <WaveShaperDisplay :pos="{ x: 422, y: 310 }" :size="{ w: 50, h: 75 }" />
+    <WaveShaperDisplay :pos="{ x: 445, y: 440 }" :size="{ w: 55, h: 80 }" />
 
     <ControlLegend />
     <MacroDisplay />

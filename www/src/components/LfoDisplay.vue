@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { engineState } from "@/engine/surge-engine";
+import { engineState, setParam } from "@/engine/surge-engine";
 import type { Connector, Position, Size } from "@/layout";
 import { computed, onMounted, ref, watch } from "vue";
 
@@ -10,6 +10,25 @@ const props = defineProps<{
 }>();
 
 const canvas = ref<HTMLCanvasElement | null>(null);
+
+const LFO_SHAPES = [
+  { name: "Sine", icon: "∿" },
+  { name: "Triangle", icon: "△" },
+  { name: "Square", icon: "⊓" },
+  { name: "Sawtooth", icon: "⟋" },
+  { name: "Noise", icon: "~" },
+  { name: "S&H", icon: "⌐" },
+  { name: "Envelope", icon: "⌒" },
+  { name: "Step Seq", icon: "▥" },
+  { name: "MSEG", icon: "⌇" },
+  { name: "Formula", icon: "ƒ" },
+];
+
+const SELECTOR_H = 16;
+
+function selectShape(idx: number) {
+  setParam("lfo.shape", idx / 9);
+}
 
 /** LFO shape type index (0..9). The param "lfo.shape" stores the shape as a normalised int. */
 const lfoShapeIndex = computed(() => {
@@ -168,11 +187,27 @@ watch(lfoShapeIndex, draw);
       height: `${size.h}px`,
     }"
   >
+    <!-- LFO shape type selector row -->
+    <div class="lfo-shape-selector" :style="{ height: `${SELECTOR_H}px` }">
+      <button
+        v-for="(shape, idx) in LFO_SHAPES"
+        :key="idx"
+        class="shape-btn"
+        :class="{ active: idx === lfoShapeIndex }"
+        :title="shape.name"
+        @click="selectShape(idx)"
+      >
+        {{ shape.icon }}
+      </button>
+    </div>
+
+    <!-- Waveform canvas -->
     <canvas
       ref="canvas"
       :width="size.w * 2"
-      :height="size.h * 2"
+      :height="(size.h - SELECTOR_H) * 2"
       class="lfo-canvas"
+      :style="{ height: `${size.h - SELECTOR_H}px` }"
     />
   </div>
 </template>
@@ -181,10 +216,48 @@ watch(lfoShapeIndex, draw);
 .surge-lfo-display {
   overflow: hidden;
   border-radius: 2px;
+  display: flex;
+  flex-direction: column;
 }
+
+.lfo-shape-selector {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 0 2px;
+  flex-shrink: 0;
+}
+
+.shape-btn {
+  flex: 1;
+  height: 14px;
+  background: rgba(0, 0, 0, 0.3);
+  border: none;
+  border-radius: 1px;
+  color: #888;
+  font-size: 9px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  line-height: 1;
+}
+
+.shape-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ccc;
+}
+
+.shape-btn.active {
+  background: rgba(245, 166, 35, 0.4);
+  color: #f5a623;
+  font-weight: bold;
+}
+
 .lfo-canvas {
   width: 100%;
-  height: 100%;
   display: block;
+  flex: 1;
 }
 </style>
