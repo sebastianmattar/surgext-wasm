@@ -30,6 +30,7 @@ const emit = defineEmits<{
 
 const open = ref(false);
 const menuRef = ref<HTMLElement | null>(null);
+const dropdownPos = ref({ left: 0, top: 0 });
 
 const allOptions = computed<MenuOption[]>(() => {
   if (props.options) return props.options;
@@ -47,6 +48,10 @@ const currentLabel = computed(() => {
 });
 
 function toggle() {
+  if (!open.value && menuRef.value) {
+    const rect = menuRef.value.getBoundingClientRect();
+    dropdownPos.value = { left: rect.left, top: rect.bottom };
+  }
   open.value = !open.value;
 }
 
@@ -58,8 +63,15 @@ function select(opt: MenuOption) {
   open.value = false;
 }
 
+const dropdownRef = ref<HTMLElement | null>(null);
+
 function onClickOutside(e: MouseEvent) {
-  if (menuRef.value && !menuRef.value.contains(e.target as Node)) {
+  const target = e.target as Node;
+  if (
+    menuRef.value &&
+    !menuRef.value.contains(target) &&
+    (!dropdownRef.value || !dropdownRef.value.contains(target))
+  ) {
     open.value = false;
   }
 }
@@ -90,10 +102,11 @@ onBeforeUnmount(() =>
     <Teleport to="body">
       <div
         v-if="open"
+        ref="dropdownRef"
         class="menu-dropdown"
         :style="{
-          '--menu-left': `${pos.x}px`,
-          '--menu-top': `${pos.y + size.h}px`,
+          '--menu-left': `${dropdownPos.left}px`,
+          '--menu-top': `${dropdownPos.top}px`,
           '--menu-width': `${Math.max(size.w, 140)}px`,
         }"
       >

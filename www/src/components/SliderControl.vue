@@ -19,8 +19,15 @@ const isVert = props.connector.orientation === "v";
 const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal;
 const trayBgId = isVert ? 105 : 154;
 let trayRow = 0;
-if (props.connector.bipolar) trayRow = 1;
-if (props.connector.white) trayRow += 3;
+if (isVert) {
+  // Vertical sprite: row 0 = unipolar (light), row 1 = bipolar (light)
+  // (light/white is the default appearance; no +3 offset like horizontal)
+  if (props.connector.bipolar) trayRow = 1;
+} else {
+  // Horizontal sprite: rows 0-2 = dark, rows 3-5 = light (+3 for white)
+  if (props.connector.bipolar) trayRow = 1;
+  if (props.connector.white) trayRow += 3;
+}
 const trayOffsetY = trayRow * dims.h;
 const handleSvgId = isVert ? 157 : 153;
 
