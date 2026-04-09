@@ -9,10 +9,11 @@ import {
   resolvePosition,
   resolveSize,
 } from "@/layout";
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import ControlLegend from "./ControlLegend.vue";
 import FxSelector from "./FxSelector.vue";
 import LfoDisplay from "./LfoDisplay.vue";
+import LfoPresetMenu from "./LfoPresetMenu.vue";
 import LfoTitle from "./LfoTitle.vue";
 import MacroDisplay from "./MacroDisplay.vue";
 import MenuControl from "./MenuControl.vue";
@@ -77,6 +78,17 @@ function onSvgChange(id: string, frame: number) {
 function onMenuChange(id: string, value: number) {
   setParam(id, value);
 }
+
+// LFO preset menu state
+const lfoPresetOpen = ref(false);
+const lfoPresetAnchor = ref({ left: 0, top: 0 });
+
+function onLfoPresetClick(e: MouseEvent) {
+  const target = e.currentTarget as HTMLElement;
+  const rect = target.getBoundingClientRect();
+  lfoPresetAnchor.value = { left: rect.left, top: rect.bottom + 2 };
+  lfoPresetOpen.value = true;
+}
 </script>
 
 <template>
@@ -132,6 +144,22 @@ function onMenuChange(id: string, value: number) {
         :connector="connector"
         :pos="pos"
         :size="size"
+      />
+      <!-- LFO preset button — opens preset menu instead of cycling frames -->
+      <img
+        v-else-if="connector.id === 'lfo.presets' && getSvgUrl(connector.bgId!)"
+        class="surge-control lfo-preset-btn"
+        :data-id="connector.id"
+        :src="getSvgUrl(connector.bgId!)!"
+        :style="{
+          position: 'absolute',
+          left: `${pos.x}px`,
+          top: `${pos.y}px`,
+          width: `${size.w}px`,
+          height: `${size.h}px`,
+          cursor: 'pointer',
+        }"
+        @click="onLfoPresetClick"
       />
       <MenuControl
         v-else-if="connector.type === 'OscMenu'"
@@ -214,6 +242,13 @@ function onMenuChange(id: string, value: number) {
 
     <ControlLegend />
     <MacroDisplay />
+
+    <LfoPresetMenu
+      v-if="lfoPresetOpen"
+      :anchor-left="lfoPresetAnchor.left"
+      :anchor-top="lfoPresetAnchor.top"
+      @close="lfoPresetOpen = false"
+    />
   </div>
 </template>
 

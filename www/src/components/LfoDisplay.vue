@@ -277,10 +277,11 @@ function msegPlaceholder(t: number): number {
 function onTypeClick(e: MouseEvent) {
   const target = e.currentTarget as HTMLElement;
   const rect = target.getBoundingClientRect();
-  const x = e.clientX - rect.left;
-  const y = e.clientY - rect.top;
-  const col = x < TYPE_FRAME_W / 2 ? 0 : 1;
-  const row = Math.floor((y / TYPE_FRAME_H) * 5);
+  // Normalise to 0..1 so CSS transform scaling doesn't break mapping
+  const nx = (e.clientX - rect.left) / rect.width;
+  const ny = (e.clientY - rect.top) / rect.height;
+  const col = nx < 0.5 ? 0 : 1;
+  const row = Math.min(Math.floor(ny * 5), 4);
   const idx = Math.min(row * 2 + col, N_TYPES - 1);
   selectShape(idx);
 }

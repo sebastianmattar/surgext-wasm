@@ -442,6 +442,30 @@ class SurgeProcessor extends AudioWorkletProcessor {
           });
         }
         break;
+
+      case "get_modulator_presets":
+        if (this._surge) {
+          this.port.postMessage({
+            type: "modulator_presets",
+            presets: this._surge.getModulatorPresetsJSON(),
+          });
+        }
+        break;
+
+      case "load_modulator_preset":
+        if (this._surge && typeof msg.path === "string") {
+          const scene = typeof msg.scene === "number" ? msg.scene : 0;
+          const lfo = typeof msg.lfo === "number" ? msg.lfo : 0;
+          const ok = this._surge.loadModulatorPreset(msg.path, scene, lfo);
+          // Re-send params so UI reflects the loaded preset
+          this._surge.process();
+          this.port.postMessage({
+            type: "modulator_preset_loaded",
+            success: ok,
+            params: this._surge.getParamListJSON(),
+          });
+        }
+        break;
     }
   }
 

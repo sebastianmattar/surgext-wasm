@@ -41,6 +41,18 @@ export interface MacroEntry {
   val: number;
 }
 
+export interface ModulatorPresetEntry {
+  name: string;
+  path: string;
+}
+
+export interface ModulatorPresetCategory {
+  name: string;
+  path: string;
+  parentPath: string;
+  presets: ModulatorPresetEntry[];
+}
+
 export interface EngineState {
   status: "idle" | "loading" | "ready" | "error";
   statusText: string;
@@ -56,6 +68,8 @@ export interface EngineState {
   params: Map<string, ParamEntry>;
   /** Macro controllers (8 total). */
   macros: MacroEntry[];
+  /** Factory modulator presets (LFO/MSEG/Envelope/etc). */
+  modulatorPresets: ModulatorPresetCategory[];
 }
 
 // ── Worklet URL ────────────────────────────────────────────────────────────
@@ -80,6 +94,7 @@ const state = reactive<EngineState>({
   volume: 0.7,
   params: new Map(),
   macros: [],
+  modulatorPresets: [],
 });
 
 let audioCtx: AudioContext | null = null;
@@ -177,6 +192,27 @@ function handleWorkletMessage(data: Record<string, unknown>) {
 
     case "macros":
       if (data.macros) updateMacros(data.macros);
+      break;
+
+    case "modulator_presets":
+      if (data.presets) {
+        try {
+          const cats: ModulatorPresetCategory[] =
+            typeof data.presets === "string"
+              ? JSON.parse(data.presets)
+              : (data.presets as ModulatorPresetCategory[]);
+          state.modulatorPresets = cats;
+          // Resolve any pending callbacks
+          for (const cb of modulatorPresetCallbacks) cb(cats);
+          modulatorPresetCallbacks.length = 0;
+        } catch {
+          console.warn("Failed to parse modulator presets");
+        }
+      }
+      break;
+
+    case "modulator_preset_loaded":
+      if (data.params) updateParams(data.params);
       break;
 
     case "error": {
@@ -324,6 +360,35 @@ export function setMacro(index: number, value01: number): void {
   // Optimistic local update
   const m = state.macros[index];
   if (m) m.val = value01;
+}
+
+// ── Modulator presets ──────────────────────────────────────────────────────
+
+let modulatorPresetCallbacks: ((cats: ModulatorPresetCategory[]) => void)[] =
+  [];
+
+/** Request modulator presets from the engine. Returns a promise that resolves
+ *  with the category list once the worklet responds. */
+export function getModulatorPresets(): Promise<ModulatorPresetCategory[]> {
+  if (state.status !== "ready" || !workletNode) return Promise.resolve([]);
+  // If already cached, return immediately
+  if (state.modulatorPresets.length > 0)
+    return Promise.resolve(state.modulatorPresets);
+  return new Promise((resolve) => {
+    modulatorPresetCallbacks.push(resolve);
+    workletNode!.port.postMessage({ type: "get_modulator_presets" });
+  });
+}
+
+/** Load a modulator preset by its filesystem path. */
+export function loadModulatorPreset(path: string, scene = 0, lfo = 0): void {
+  if (state.status !== "ready" || !workletNode) return;
+  workletNode.port.postMessage({
+    type: "load_modulator_preset",
+    path,
+    scene,
+    lfo,
+  });
 }
 
 /** Update master volume */

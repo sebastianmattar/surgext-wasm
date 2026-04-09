@@ -124,6 +124,7 @@ if [[ -f "$FILE_PACKAGER" ]]; then
   python3 "$FILE_PACKAGER" "$PWD/www/surge-data.data" \
     --preload "$PWD/resources/data/patches_factory@/surge-data/patches_factory" \
     --preload "$PWD/resources/data/wavetables@/surge-data/wavetables" \
+    --preload "$PWD/resources/data/modulator_presets@/surge-data/modulator_presets" \
     --js-output="$PWD/www/surge-data.js" \
     --no-node \
     --export-name=SurgeModule

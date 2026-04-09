@@ -42,6 +42,7 @@
 
 #include "SurgeSynthesizer.h"
 #include "SurgeStorage.h"
+#include "ModulatorPresetManager.h"
 #include "version.h"
 
 using namespace emscripten;
@@ -339,6 +340,71 @@ class SurgeWasm : public SurgeSynthesizer
     // Metadata ------------------------------------------------------------
     std::string getVersion() const { return Surge::Build::FullVersionStr; }
     int getBlockSize() const { return BLOCK_SIZE; }
+
+    // Modulator presets ---------------------------------------------------
+
+    // Return factory modulator presets as JSON:
+    // [{"name":"LFO","path":"LFO","parentPath":"",
+    //   "presets":[{"name":"Noise","path":"/surge-data/modulator_presets/LFO/Noise.modpreset"},...]}]
+    std::string getModulatorPresetsJSON() const
+    {
+        auto escape = [](const std::string &s) {
+            std::string out;
+            for (char c : s)
+            {
+                if (c == '"')
+                    out += "\\\"";
+                else if (c == '\\')
+                    out += "\\\\";
+                else
+                    out += c;
+            }
+            return out;
+        };
+
+        auto cats =
+            const_cast<SurgeWasm *>(this)->storage.modulatorPreset->getPresets(
+                &const_cast<SurgeWasm *>(this)->storage,
+                Surge::Storage::ModulatorPreset::PresetScanMode::FactoryOnly);
+
+        std::string r = "[";
+        for (size_t i = 0; i < cats.size(); ++i)
+        {
+            if (i)
+                r += ",";
+            const auto &cat = cats[i];
+            r += "{\"name\":\"" + escape(cat.name) + "\"";
+            r += ",\"path\":\"" + escape(cat.path) + "\"";
+            r += ",\"parentPath\":\"" + escape(cat.parentPath) + "\"";
+            r += ",\"presets\":[";
+            for (size_t j = 0; j < cat.presets.size(); ++j)
+            {
+                if (j)
+                    r += ",";
+                const auto &pr = cat.presets[j];
+                r += "{\"name\":\"" + escape(pr.name) + "\"";
+                r += ",\"path\":\"" + escape(pr.path.string()) + "\"}";
+            }
+            r += "]}";
+        }
+        r += "]";
+        return r;
+    }
+
+    // Load a modulator preset by filesystem path into scene/lfo.
+    // Returns true on success.
+    bool loadModulatorPresetJS(const std::string &path, int scene, int lfo)
+    {
+        try
+        {
+            storage.modulatorPreset->loadPresetFrom(fs::path(path), &storage, scene, lfo);
+            return true;
+        }
+        catch (const std::exception &)
+        {
+            return false;
+        }
+    }
 };
 
 // ---------------------------------------------------------------------------
@@ -413,6 +479,9 @@ EMSCRIPTEN_BINDINGS(surge_wasm)
         .function("getMacro01",        &SurgeWasm::getMacro01)
         .function("setMacro01",        &SurgeWasm::setMacro01)
         .function("getMacroListJSON",  &SurgeWasm::getMacroListJSON)
+        // Modulator presets
+        .function("getModulatorPresetsJSON", &SurgeWasm::getModulatorPresetsJSON)
+        .function("loadModulatorPreset",     &SurgeWasm::loadModulatorPresetJS)
         // Metadata
         .function("getVersion",     &SurgeWasm::getVersion)
         .function("getBlockSize",   &SurgeWasm::getBlockSize);
