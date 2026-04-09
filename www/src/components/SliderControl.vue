@@ -131,9 +131,9 @@ function updateFromEvent(e: PointerEvent) {
       }"
     />
     <!-- Label for horizontal sliders (overlaid on tray) -->
-    <span v-if="!isVert && label" class="slider-label slider-label--h">{{
-      label
-    }}</span>
+    <div v-if="!isVert && label" class="slider-label slider-label--h">
+      {{ label }}
+    </div>
     <!-- Label for vertical sliders (below the tray) -->
     <span
       v-if="isVert && label"
@@ -147,21 +147,18 @@ function updateFromEvent(e: PointerEvent) {
 
 <style scoped>
 .slider-label {
-  position: absolute;
+  position: relative;
   pointer-events: none;
   font-family: "Lato", sans-serif;
-  color: #ffffff;
+  color: #000;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
 }
 .slider-label--h {
-  right: 2px;
-  top: 0;
-  line-height: 14px;
+  top: 8px;
   font-size: 9px;
-  max-width: 120px;
+  padding-right: 12px;
   text-align: right;
 }
 .slider-label--v {
