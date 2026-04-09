@@ -29,6 +29,7 @@ export interface Connector {
   orientation?: "h" | "v";
   clickDir?: "h" | "v";
   white?: boolean;
+  bipolar?: boolean;
 }
 
 export interface SliderDims {

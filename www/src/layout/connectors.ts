@@ -68,7 +68,14 @@ export const CONNECTORS: Connector[] = [
     cols: 1,
     clickDir: "h",
   },
-  { id: "global.volume", x: 760, y: 29, type: "Slider", orientation: "h" },
+  {
+    id: "global.volume",
+    x: 760,
+    y: 29,
+    type: "Slider",
+    orientation: "h",
+    bipolar: true,
+  },
   { id: "global.fx1_return", x: 763, y: 141, type: "Slider", orientation: "h" },
   { id: "global.fx2_return", x: 763, y: 162, type: "Slider", orientation: "h" },
   { id: "global.fx3_return", x: 763, y: 141, type: "Slider", orientation: "h" },
@@ -138,6 +145,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "h",
     white: true,
+    bipolar: true,
   },
   {
     id: "scene.fmrouting",
@@ -159,6 +167,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "h",
     white: true,
+    bipolar: true,
   },
   {
     id: "scene.octave",
@@ -173,7 +182,14 @@ export const CONNECTORS: Connector[] = [
     cols: 1,
     clickDir: "h",
   },
-  { id: "scene.pitch", x: 156, y: 212, type: "Slider", orientation: "h" },
+  {
+    id: "scene.pitch",
+    x: 156,
+    y: 212,
+    type: "Slider",
+    orientation: "h",
+    bipolar: true,
+  },
   { id: "scene.portamento", x: 156, y: 234, type: "Slider", orientation: "h" },
   {
     id: "scene.keytrack_root",
@@ -203,6 +219,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "h",
     white: true,
+    bipolar: true,
     parent: "scene.output.panel",
   },
   {
@@ -212,6 +229,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "h",
     white: true,
+    bipolar: true,
     parent: "scene.output.panel",
   },
   {
@@ -257,6 +275,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
   {
     id: "scene.gain",
@@ -265,6 +284,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
 
   // ── Oscillator ───────────────────────────────────────────
@@ -329,6 +349,7 @@ export const CONNECTORS: Connector[] = [
     y: 0,
     type: "Slider",
     orientation: "h",
+    bipolar: true,
     parent: "osc.param.panel",
   },
   {
@@ -695,6 +716,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
     parent: "mixer.panel",
   },
 
@@ -719,6 +741,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "h",
     white: true,
+    bipolar: true,
   },
   {
     id: "filter.type_1",
@@ -748,7 +771,14 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "h",
   },
-  { id: "filter.balance", x: 456, y: 224, type: "Slider", orientation: "h" },
+  {
+    id: "filter.balance",
+    x: 456,
+    y: 224,
+    type: "Slider",
+    orientation: "h",
+    bipolar: true,
+  },
   {
     id: "filter.type_2",
     x: 605,
@@ -808,6 +838,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
   {
     id: "filter.keytrack_2",
@@ -816,6 +847,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
   {
     id: "filter.envmod_1",
@@ -824,6 +856,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
   {
     id: "filter.envmod_2",
@@ -832,6 +865,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
   {
     id: "filter.waveshaper_drive",
@@ -840,6 +874,7 @@ export const CONNECTORS: Connector[] = [
     type: "Slider",
     orientation: "v",
     white: true,
+    bipolar: true,
   },
   {
     id: "filter.waveshaper_type",
@@ -1230,6 +1265,7 @@ export const CONNECTORS: Connector[] = [
     y: 42,
     type: "Slider",
     orientation: "h",
+    bipolar: true,
     parent: "lfo.main.panel",
   },
   {

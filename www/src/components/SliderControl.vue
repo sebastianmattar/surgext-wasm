@@ -18,7 +18,10 @@ const emit = defineEmits<{
 const isVert = props.connector.orientation === "v";
 const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal;
 const trayBgId = isVert ? 105 : 154;
-const trayOffsetY = props.connector.white ? dims.h * 3 : 0;
+let trayRow = 0;
+if (props.connector.bipolar) trayRow = 1;
+if (props.connector.white) trayRow += 3;
+const trayOffsetY = trayRow * dims.h;
 const handleSvgId = isVert ? 157 : 153;
 
 const svgUrl = getSvgUrl(trayBgId);
