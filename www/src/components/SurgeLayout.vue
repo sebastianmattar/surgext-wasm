@@ -210,7 +210,7 @@ function onMenuChange(id: string, value: number) {
     </template>
 
     <!-- Waveshaper curve display (overlay, not driven by a connector) -->
-    <WaveShaperDisplay :pos="{ x: 445, y: 440 }" :size="{ w: 55, h: 80 }" />
+    <WaveShaperDisplay :pos="{ x: 386, y: 310 }" :size="{ w: 34, h: 47 }" />
 
     <ControlLegend />
     <MacroDisplay />
