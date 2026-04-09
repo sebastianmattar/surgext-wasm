@@ -18,6 +18,7 @@ const emit = defineEmits<{
 const isVert = props.connector.orientation === "v";
 const dims = isVert ? SLIDER_DIMS.vertical : SLIDER_DIMS.horizontal;
 const trayBgId = isVert ? 105 : 154;
+const trayOffsetY = props.connector.white ? dims.h * 3 : 0;
 const handleSvgId = isVert ? 157 : 153;
 
 const svgUrl = getSvgUrl(trayBgId);
@@ -118,14 +119,20 @@ function updateFromEvent(e: PointerEvent) {
     <svg
       :width="dims.w"
       :height="dims.h"
-      :viewBox="`0 0 ${dims.w} ${dims.h}`"
+      :viewBox="`0 ${trayOffsetY} ${dims.w} ${dims.h}`"
       style="position: absolute; top: 0; left: 0; pointer-events: none"
     >
       <image :href="svgUrl" x="0" y="0" :width="naturalW" :height="naturalH" />
     </svg>
 
     <!-- Label for horizontal sliders (overlaid on tray) -->
-    <div v-if="!isVert && label" class="slider-label slider-label--h">
+    <div
+      v-if="!isVert && label"
+      class="slider-label slider-label--h"
+      :style="{
+        color: `${props.connector.white ? '#fff' : '#000'}`,
+      }"
+    >
       {{ label }}
     </div>
     <!-- Label for vertical sliders (below the tray) -->
