@@ -282,7 +282,8 @@ class SurgeWasm : public SurgeSynthesizer
             r += ",\"ui\":\"" + escape(ui) + "\"";
             r += ",\"name\":\"" + escape(name) + "\"";
             r += ",\"val\":" + std::to_string(p->get_value_f01());
-            r += ",\"vt\":\"" + std::string(vt) + "\"}";
+            r += ",\"vt\":\"" + std::string(vt) + "\"";
+            r += ",\"ct\":" + std::to_string(p->ctrltype) + "}";
         }
         r += "]";
         return r;
@@ -391,6 +392,48 @@ class SurgeWasm : public SurgeSynthesizer
         return r;
     }
 
+    // FX slots ---------------------------------------------------------------
+
+    // Return per-slot FX type info + current selected slot as JSON:
+    // { "currentSlot": 0, "slots": [{"type":0,"name":"A Insert FX 1","acronym":"OFF"}, ...] }
+    std::string getFxSlotsJSON() const
+    {
+        auto &patch = storage.getPatch();
+
+        std::string r = "{\"currentSlot\":";
+        r += std::to_string(patch.dawExtraState.editor.current_fx);
+        r += ",\"slots\":[";
+
+        for (int i = 0; i < n_fx_slots; ++i)
+        {
+            if (i)
+                r += ",";
+            int t = patch.fx[i].type.val.i;
+            if (t < 0)
+                t = 0;
+            if (t >= n_fx_types)
+                t = 0;
+
+            r += "{\"type\":" + std::to_string(t);
+            r += ",\"name\":\"";
+            r += fxslot_names[i];
+            r += "\",\"acronym\":\"";
+            r += fx_type_acronyms[t];
+            r += "\"}";
+        }
+        r += "]}";
+        return r;
+    }
+
+    // Select which FX slot is active (affects which params are displayed).
+    void selectFxSlotJS(int slot)
+    {
+        if (slot >= 0 && slot < n_fx_slots)
+        {
+            storage.getPatch().dawExtraState.editor.current_fx = slot;
+        }
+    }
+
     // Load a modulator preset by filesystem path into scene/lfo.
     // Returns true on success.
     bool loadModulatorPresetJS(const std::string &path, int scene, int lfo)
@@ -479,6 +522,9 @@ EMSCRIPTEN_BINDINGS(surge_wasm)
         .function("getMacro01",        &SurgeWasm::getMacro01)
         .function("setMacro01",        &SurgeWasm::setMacro01)
         .function("getMacroListJSON",  &SurgeWasm::getMacroListJSON)
+        // FX slots
+        .function("getFxSlotsJSON",    &SurgeWasm::getFxSlotsJSON)
+        .function("selectFxSlot",      &SurgeWasm::selectFxSlotJS)
         // Modulator presets
         .function("getModulatorPresetsJSON", &SurgeWasm::getModulatorPresetsJSON)
         .function("loadModulatorPreset",     &SurgeWasm::loadModulatorPresetJS)

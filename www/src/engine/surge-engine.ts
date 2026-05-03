@@ -30,6 +30,8 @@ export interface ParamEntry {
   val: number;
   /** Value type: "float" | "int" | "bool" */
   vt: string;
+  /** Control type enum (0 = ct_none means unused/hidden) */
+  ct: number;
 }
 
 export interface MacroEntry {
@@ -53,6 +55,22 @@ export interface ModulatorPresetCategory {
   presets: ModulatorPresetEntry[];
 }
 
+export interface FxSlotEntry {
+  /** FX type enum value (0 = Off) */
+  type: number;
+  /** Full slot name e.g. "A Insert FX 1" */
+  name: string;
+  /** 3-4 char acronym e.g. "DLY", "OFF" */
+  acronym: string;
+}
+
+export interface FxSlotsState {
+  /** Currently selected FX slot index (0..15) */
+  currentSlot: number;
+  /** Per-slot type info (16 slots) */
+  slots: FxSlotEntry[];
+}
+
 export interface EngineState {
   status: "idle" | "loading" | "ready" | "error";
   statusText: string;
@@ -70,6 +88,8 @@ export interface EngineState {
   macros: MacroEntry[];
   /** Factory modulator presets (LFO/MSEG/Envelope/etc). */
   modulatorPresets: ModulatorPresetCategory[];
+  /** FX slot types and selection state. */
+  fxSlots: FxSlotsState;
 }
 
 // ── Worklet URL ────────────────────────────────────────────────────────────
@@ -95,6 +115,7 @@ const state = reactive<EngineState>({
   params: new Map(),
   macros: [],
   modulatorPresets: [],
+  fxSlots: { currentSlot: 0, slots: [] },
 });
 
 let audioCtx: AudioContext | null = null;
@@ -152,6 +173,17 @@ function updateMacros(raw: unknown): void {
   }
 }
 
+/** Parse FX slots JSON from worklet and update state.fxSlots. */
+function updateFxSlots(raw: unknown): void {
+  try {
+    const data: FxSlotsState =
+      typeof raw === "string" ? JSON.parse(raw) : (raw as FxSlotsState);
+    state.fxSlots = data;
+  } catch {
+    console.warn("Failed to parse FX slots");
+  }
+}
+
 function handleWorkletMessage(data: Record<string, unknown>) {
   switch (data.type) {
     case "ready":
@@ -170,6 +202,7 @@ function handleWorkletMessage(data: Record<string, unknown>) {
       }
       if (data.params) updateParams(data.params);
       if (data.macros) updateMacros(data.macros);
+      if (data.fxSlots) updateFxSlots(data.fxSlots);
       break;
 
     case "meter": {
@@ -184,6 +217,16 @@ function handleWorkletMessage(data: Record<string, unknown>) {
       if (data.name) state.currentPatchName = String(data.name);
       if (data.params) updateParams(data.params);
       if (data.macros) updateMacros(data.macros);
+      if (data.fxSlots) updateFxSlots(data.fxSlots);
+      break;
+
+    case "fx_slots":
+      if (data.slots) updateFxSlots(data.slots);
+      break;
+
+    case "fx_slot_selected":
+      if (data.slots) updateFxSlots(data.slots);
+      if (data.params) updateParams(data.params);
       break;
 
     case "params":
@@ -360,6 +403,22 @@ export function setMacro(index: number, value01: number): void {
   // Optimistic local update
   const m = state.macros[index];
   if (m) m.val = value01;
+}
+
+// ── FX slots ───────────────────────────────────────────────────────────────
+
+/** Select which FX slot is active (0..15). Updates params to show that slot's parameters. */
+export function selectFxSlot(slot: number): void {
+  if (state.status !== "ready" || !workletNode) return;
+  workletNode.port.postMessage({ type: "select_fx_slot", slot });
+  // Optimistic update of current slot
+  state.fxSlots.currentSlot = slot;
+}
+
+/** Request FX slot data from the engine. */
+export function requestFxSlots(): void {
+  if (state.status !== "ready" || !workletNode) return;
+  workletNode.port.postMessage({ type: "get_fx_slots" });
 }
 
 // ── Modulator presets ──────────────────────────────────────────────────────

@@ -285,6 +285,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
                 patches: this._surge.getPatchListJSON(),
                 params: this._surge.getParamListJSON(),
                 macros: this._surge.getMacroListJSON(),
+                fxSlots: this._surge.getFxSlotsJSON(),
                 currentPatchIndex: this._surge.getCurrentPatchIndex(),
                 currentPatchName: this._surge.getCurrentPatchName(),
               });
@@ -387,6 +388,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
             name: this._surge.getCurrentPatchName(),
             params: this._surge.getParamListJSON(),
             macros: this._surge.getMacroListJSON(),
+            fxSlots: this._surge.getFxSlotsJSON(),
           });
         }
         break;
@@ -401,6 +403,7 @@ class SurgeProcessor extends AudioWorkletProcessor {
             name: this._surge.getCurrentPatchName(),
             params: this._surge.getParamListJSON(),
             macros: this._surge.getMacroListJSON(),
+            fxSlots: this._surge.getFxSlotsJSON(),
           });
         }
         break;
@@ -448,6 +451,28 @@ class SurgeProcessor extends AudioWorkletProcessor {
           this.port.postMessage({
             type: "modulator_presets",
             presets: this._surge.getModulatorPresetsJSON(),
+          });
+        }
+        break;
+
+      case "get_fx_slots":
+        if (this._surge) {
+          this.port.postMessage({
+            type: "fx_slots",
+            slots: this._surge.getFxSlotsJSON(),
+          });
+        }
+        break;
+
+      case "select_fx_slot":
+        if (this._surge && typeof msg.slot === "number") {
+          this._surge.selectFxSlot(msg.slot);
+          // Re-send params so the UI updates the FX parameter sliders
+          this.port.postMessage({
+            type: "fx_slot_selected",
+            slot: msg.slot,
+            params: this._surge.getParamListJSON(),
+            slots: this._surge.getFxSlotsJSON(),
           });
         }
         break;

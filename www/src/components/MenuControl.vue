@@ -129,7 +129,7 @@ onBeforeUnmount(() =>
         <!-- Grouped list -->
         <template v-else-if="groups">
           <template v-for="group in groups" :key="group.name">
-            <div class="menu-group-header">{{ group.name }}</div>
+            <div v-if="group.name" class="menu-group-header">{{ group.name }}</div>
             <div
               v-for="opt in group.options"
               :key="opt.value"

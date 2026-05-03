@@ -24,6 +24,51 @@ export const OSC_TYPES: MenuOption[] = [
   { label: "Alias", value: 11 },
 ];
 
+// ── Oscillator groups (matching configuration.xml separator order) ─────────
+
+export const OSC_GROUPS: MenuGroup[] = [
+  {
+    name: "Classic",
+    options: [
+      { label: "Classic", value: 0 },
+      { label: "Modern", value: 8 },
+    ],
+  },
+  {
+    name: "Wavetable",
+    options: [
+      { label: "Wavetable", value: 2 },
+      { label: "Window", value: 7 },
+    ],
+  },
+  {
+    name: "FM / Additive",
+    options: [
+      { label: "Sine", value: 1 },
+      { label: "FM2", value: 6 },
+      { label: "FM3", value: 5 },
+    ],
+  },
+  {
+    name: "Physical Modeling",
+    options: [
+      { label: "String", value: 9 },
+      { label: "Twist", value: 10 },
+    ],
+  },
+  {
+    name: "Special",
+    options: [
+      { label: "Alias", value: 11 },
+      { label: "S&H Noise", value: 3 },
+    ],
+  },
+  {
+    name: "Input",
+    options: [{ label: "Audio Input", value: 4 }],
+  },
+];
+
 // ── FX types (fxt_enum in SurgeStorage.h) ──────────────────────────────────
 
 export const FX_TYPES: MenuOption[] = [
@@ -59,6 +104,76 @@ export const FX_TYPES: MenuOption[] = [
   { label: "Audio Input", value: 29 },
   { label: "Floaty Delay", value: 30 },
   { label: "Convolution", value: 31 },
+];
+
+// ── FX groups (matching configuration.xml section headers) ─────────────────
+
+export const FX_GROUPS: MenuGroup[] = [
+  {
+    name: "",
+    options: [{ label: "Off", value: 0 }],
+  },
+  {
+    name: "Filtering",
+    options: [
+      { label: "EQ", value: 6 },
+      { label: "Exciter", value: 19 },
+      { label: "Graphic EQ", value: 16 },
+      { label: "Resonator", value: 17 },
+    ],
+  },
+  {
+    name: "Distortion",
+    options: [
+      { label: "Bonsai", value: 28 },
+      { label: "CHOW", value: 18 },
+      { label: "Distortion", value: 5 },
+      { label: "Neuron", value: 15 },
+      { label: "Tape", value: 23 },
+      { label: "Waveshaper", value: 25 },
+    ],
+  },
+  {
+    name: "Mangling",
+    options: [
+      { label: "Combulator", value: 21 },
+      { label: "Frequency Shifter", value: 7 },
+      { label: "Nimbus", value: 22 },
+      { label: "Ring Modulator", value: 13 },
+      { label: "Treemonster", value: 24 },
+      { label: "Vocoder", value: 10 },
+    ],
+  },
+  {
+    name: "Modulation",
+    options: [
+      { label: "Chorus", value: 9 },
+      { label: "Ensemble", value: 20 },
+      { label: "Flanger", value: 12 },
+      { label: "Phaser", value: 3 },
+      { label: "Rotary Speaker", value: 4 },
+    ],
+  },
+  {
+    name: "Time & Space",
+    options: [
+      { label: "Convolution", value: 31 },
+      { label: "Floaty Delay", value: 30 },
+      { label: "Delay", value: 1 },
+      { label: "Reverb 1", value: 2 },
+      { label: "Reverb 2", value: 11 },
+      { label: "Spring Reverb", value: 27 },
+    ],
+  },
+  {
+    name: "Multieffects",
+    options: [
+      { label: "Airwindows", value: 14 },
+      { label: "Audio Input", value: 29 },
+      { label: "Conditioner", value: 8 },
+      { label: "Mid-Side Tool", value: 26 },
+    ],
+  },
 ];
 
 // ── Filter types ───────────────────────────────────────────────────────────

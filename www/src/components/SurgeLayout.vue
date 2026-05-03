@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { getSvgUrl } from "@/assets/svg-registry";
-import { FILTER_GROUPS, FX_TYPES, OSC_TYPES } from "@/data/menu-options";
+import { FILTER_GROUPS, FX_GROUPS, OSC_GROUPS } from "@/data/menu-options";
 import { engineState, setParam } from "@/engine/surge-engine";
 import {
   CONNECTORS,
@@ -120,7 +120,7 @@ function onLfoPresetClick(e: MouseEvent) {
     <!-- Controls -->
     <template v-for="{ connector, pos, size } in controls" :key="connector.id">
       <SliderControl
-        v-if="connector.type === 'Slider'"
+        v-if="connector.type === 'Slider' && (engineState.params.get(connector.id)?.ct !== 0)"
         :connector="connector"
         :pos="pos"
         :value="paramVal(connector.id)"
@@ -167,7 +167,7 @@ function onLfoPresetClick(e: MouseEvent) {
         :pos="pos"
         :size="size"
         :value="paramVal(connector.id)"
-        :options="OSC_TYPES"
+        :groups="OSC_GROUPS"
         @change="onMenuChange"
       />
       <MenuControl
@@ -185,7 +185,7 @@ function onLfoPresetClick(e: MouseEvent) {
         :pos="pos"
         :size="size"
         :value="paramVal(connector.id)"
-        :options="FX_TYPES"
+        :groups="FX_GROUPS"
         @change="onMenuChange"
       />
       <LfoTitle

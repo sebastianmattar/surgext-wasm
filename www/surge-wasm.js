@@ -1959,7 +1959,7 @@ async function SurgeModule(moduleArg = {}) {
         return [A, C, E];
       });
     },
-    d: (a, b, c, d, e, f, g, k, n) => {
+    e: (a, b, c, d, e, f, g, k, n) => {
       var h = Lc(c, d);
       b = W(b);
       b = Mc(b);
@@ -2205,7 +2205,7 @@ ${k}
       z[b >> 2] = a;
       return 0;
     },
-    e: function(a) {
+    d: function(a) {
       try {
         var b = P(a);
         Lb(b);
